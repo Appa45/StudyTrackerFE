@@ -3,11 +3,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async rewrites() {
+    const backendUrl = process.env.BACKEND_URL;
+
+    if (!backendUrl) {
+      return [];
+    }
+
     return [
       {
         source: "/api/:path*",
-        destination:
-          "https://study-tracker-be-alpha.vercel.app/api/:path*",
+        destination: `${backendUrl.replace(/\/+$/, "")}/api/:path*`,
       },
     ];
   },

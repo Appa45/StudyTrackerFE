@@ -349,7 +349,7 @@ export default function Header() {
                 </div>
 
                 {/* Profile */}
-                <button
+                {/* <button
                   type="button"
                   onClick={handleProfile}
                   className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
@@ -368,7 +368,7 @@ export default function Header() {
                       View your profile
                     </p>
                   </div>
-                </button>
+                </button> */}
 
                 {/* Divider */}
                 <div className="mx-4 border-t border-slate-100" />
