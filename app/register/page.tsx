@@ -7,7 +7,10 @@ import { useRouter } from "next/navigation";
 import AuthShell from "../../components/auth/AuthShell";
 import FormInput from "../../components/ui/FormInput";
 
+type RegistrationRole = "student" | "teacher";
+
 interface FormErrors {
+  role?: string;
   name?: string;
   email?: string;
   password?: string;
@@ -24,6 +27,7 @@ interface RegisterResponse {
     id: string;
     name: string;
     email: string;
+    role: RegistrationRole | "admin";
   };
 }
 
@@ -39,6 +43,7 @@ export default function RegisterPage() {
     password: "",
     confirmPassword: "",
     acceptTerms: false,
+    role: "student" as RegistrationRole,
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
@@ -46,9 +51,9 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  function handleChange(
-    field: keyof typeof form,
-    value: string | boolean
+  function handleChange<K extends keyof typeof form>(
+    field: K,
+    value: (typeof form)[K]
   ) {
     setForm((previous) => ({
       ...previous,
@@ -57,13 +62,17 @@ export default function RegisterPage() {
 
     setErrors((previous) => ({
       ...previous,
-      [field]: undefined,
+      [field === "acceptTerms" ? "terms" : field]: undefined,
       general: undefined,
     }));
   }
 
   function validateForm() {
     const nextErrors: FormErrors = {};
+
+    if (!["student", "teacher"].includes(form.role)) {
+      nextErrors.role = "Please select a valid role.";
+    }
 
     if (!form.name.trim()) {
       nextErrors.name = "Full name is required.";
@@ -115,6 +124,9 @@ export default function RegisterPage() {
 
     setIsLoading(true);
 
+
+    console.log("role",form.role)
+
     try {
       const response = await fetch(`${API_URL}/auth/register`, {
         method: "POST",
@@ -126,8 +138,11 @@ export default function RegisterPage() {
           name: form.name.trim(),
           email: form.email.trim().toLowerCase(),
           password: form.password,
+          role: form.role,
         }),
       });
+
+      
 
       const data: RegisterResponse = await response
         .json()
@@ -177,7 +192,7 @@ export default function RegisterPage() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Start organizing your learning journey today."
+      subtitle="Start your learning or teaching journey today."
       footerText="Already have an account?"
       footerLinkText="Login"
       footerLinkHref="/login"
@@ -196,6 +211,44 @@ export default function RegisterPage() {
             {errors.general}
           </div>
         )}
+
+        {/* Account role */}
+        <fieldset className="space-y-2" disabled={isLoading}>
+          <legend className="text-sm font-medium text-slate-700">
+            Register as
+          </legend>
+          <div className="grid grid-cols-2 gap-3">
+            {([
+              { value: "student", label: "Student", description: "Explore courses and track your progress." },
+              { value: "teacher", label: "Teacher", description: "Create courses and upload lessons." },
+            ] as const).map((option) => (
+              <label
+                key={option.value}
+                className={`cursor-pointer rounded-xl border p-3 transition focus-within:ring-4 focus-within:ring-indigo-100 ${
+                  form.role === option.value
+                    ? "border-indigo-500 bg-indigo-50"
+                    : "border-slate-200 bg-white hover:border-indigo-300"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-slate-900">{option.label}</span>
+                  <input
+                    type="radio"
+                    name="role"
+                    value={option.value}
+                    checked={form.role === option.value}
+                    onChange={() => handleChange("role", option.value)}
+                    className="h-4 w-4 accent-indigo-600"
+                  />
+                </div>
+                <p className="mt-2 text-xs leading-5 text-slate-500">{option.description}</p>
+              </label>
+            ))}
+          </div>
+          {errors.role && (
+            <p role="alert" className="text-xs font-medium text-red-600">{errors.role}</p>
+          )}
+        </fieldset>
 
         {/* Full name */}
         <FormInput
@@ -392,7 +445,7 @@ export default function RegisterPage() {
         >
           {isLoading
             ? "Creating account..."
-            : "Create account"}
+            : `Create ${form.role === "teacher" ? "Teacher" : "Student"} Account`}
         </button>
 
         {/* Google */}
@@ -408,10 +461,12 @@ export default function RegisterPage() {
 
         <button
           type="button"
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          disabled
+          title="Google registration is not connected yet"
+          className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 opacity-60 cursor-not-allowed"
         >
           <span className="font-bold">G</span>
-          Continue with Google
+          Continue with Google (coming soon)
         </button>
       </form>
     </AuthShell>

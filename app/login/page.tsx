@@ -17,6 +17,8 @@ interface LoginErrors {
   general?: string;
 }
 
+type UserRole = "student" | "teacher" | "admin";
+
 interface LoginResponse {
   success?: boolean;
   message?: string;
@@ -25,6 +27,7 @@ interface LoginResponse {
     id: string;
     name: string;
     email: string;
+    role: UserRole;
   };
 }
 
@@ -46,6 +49,24 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  function redirectByRole(user: LoginResponse["user"]) {
+    switch (user?.role) {
+      case "student":
+        router.replace("/dashboard");
+        break;
+      case "teacher":
+        router.replace("/dashboard/teacher");
+        break;
+      case "admin":
+        router.replace("/dashboard/admin");
+        break;
+      default:
+        setErrors({ general: "Unable to identify your account role. Please contact support." });
+        return;
+    }
+    router.refresh();
+  }
 
   function validateForm() {
     const nextErrors: LoginErrors = {};
@@ -110,8 +131,7 @@ export default function LoginPage() {
       }
 
       // Backend sets the JWT in an httpOnly cookie.
-      router.replace("/dashboard");
-      router.refresh();
+      redirectByRole(data.user);
     } catch (error) {
       console.error("Login error:", error);
 
@@ -168,8 +188,7 @@ export default function LoginPage() {
 
       // The backend must verify the Google credential
       // and set the StudyTrack authentication cookie.
-      router.replace("/dashboard");
-      router.refresh();
+      redirectByRole(data.user);
     } catch (error) {
       console.error("Google login error:", error);
 

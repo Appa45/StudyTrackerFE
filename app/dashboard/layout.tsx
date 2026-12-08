@@ -1,38 +1,51 @@
+
+import type { ReactNode } from "react";
+
 import Sidebar from "../../components/layout/Sidebar";
 import Header from "../../components/layout/Header";
 import Footer from "../../components/layout/Footer";
 
+import { AuthProvider } from "../../app/contexts/AuthContext";
+import RoleGuard from "../../components/auth/RoleGuard";
+
 export default function DashboardLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <div className="h-screen overflow-hidden bg-slate-50">
-      <div className="flex h-full">
-        {/* Sidebar */}
-        <Sidebar />
+    <AuthProvider>
+      <RoleGuard>
+        <div className="h-screen overflow-hidden bg-slate-50">
+          <div className="flex h-full">
 
-        {/* Main Dashboard */}
-        <div className="relative flex min-w-0 flex-1 flex-col">
-          {/* Header */}
-          <Header />
+            {/* Role-based Sidebar */}
+            <Sidebar />
 
-          {/* Scrollable Dashboard Content */}
-          <main className="min-h-0 flex-1 overflow-y-auto pb-20">
-            <div className="px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
-              <div className="mx-auto w-full max-w-7xl">
-                {children}
+            {/* Main Dashboard */}
+            <div className="relative flex min-w-0 flex-1 flex-col">
+
+              {/* Header */}
+              <Header />
+
+              {/* Scrollable Dashboard Content */}
+              <main className="min-h-0 flex-1 overflow-y-auto pb-20">
+                <div className="px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+                  <div className="mx-auto w-full max-w-7xl">
+                    {children}
+                  </div>
+                </div>
+              </main>
+
+              {/* Fixed Footer */}
+              <div className="absolute bottom-0 left-0 right-0 z-40">
+                <Footer />
               </div>
-            </div>
-          </main>
 
-          {/* Fixed Footer */}
-          <div className="absolute bottom-0 left-0 right-0 z-40">
-            <Footer />
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </RoleGuard>
+    </AuthProvider>
   );
 }

@@ -1,0 +1,22 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { BookOpen, Plus, Search, Video, RefreshCw } from 'lucide-react';
+import { getTeacherCourses, type Course } from '../../../api/teacherService';
+const base = '/dashboard/teacher/courses';
+export default function MyClasses() {
+ const [courses,setCourses] = useState<Course[]>([]);
+ const [loading,setLoading] = useState(true);
+ const [error,setError] = useState('');
+ const [query,setQuery] = useState('');
+ const [filter,setFilter] = useState('all');
+ const [retry,setRetry] = useState(0);
+ useEffect(() => { let active = true; setLoading(true); setError(''); getTeacherCourses().then(data => { if (!Array.isArray(data)) throw new Error('Unexpected course response'); if(active) setCourses(data); }).catch(e => {if(active) setError(e.message);}).finally(() => {if(active) setLoading(false);}); return () => {active=false;}; },[retry]);
+ const visible = courses.filter(c => `${c.title} ${c.category}`.toLowerCase().includes(query.toLowerCase()) && (filter==='all'||c.status===filter));
+ const stats = [['Total Classes',courses.length],['Published',courses.filter(c=>c.status==='published').length],['Drafts',courses.filter(c=>c.status==='draft').length],['Lessons',courses.reduce((n,c)=>n+(c.lessonCount??0),0)]];
+ return <div className="space-y-6"><header className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-bold text-slate-900">My Classes</h1><p className="mt-1 text-slate-500">Manage your teaching content.</p></div><Link href={`${base}/create`} className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-white"><Plus size={18}/>Create Class</Link></header>
+ <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">{stats.map(([label,value])=><div key={label} className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-3xl font-bold">{loading||error?'—':value}</p></div>)}</div>
+ <div className="flex flex-wrap gap-3"><label className="flex flex-1 items-center gap-2 rounded-xl border bg-white px-4"><Search size={18}/><input aria-label="Search classes" className="w-full bg-transparent py-3 outline-none" placeholder="Search classes..." value={query} onChange={e=>setQuery(e.target.value)}/></label><select aria-label="Filter status" value={filter} onChange={e=>setFilter(e.target.value)} className="rounded-xl border bg-white p-3"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option></select></div>
+ {loading?<p role="status" className="p-8 text-center text-slate-500">Loading classes...</p>:error?<div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-700">{error}<button onClick={()=>setRetry(n=>n+1)} className="mt-3 flex items-center gap-2 underline"><RefreshCw size={16}/>Retry</button></div>:visible.length===0?<div className="rounded-2xl border bg-white p-12 text-center"><BookOpen className="mx-auto mb-4 text-indigo-500" size={40}/><h2 className="font-bold">{courses.length?'No matching classes':'No classes yet'}</h2>{!courses.length&&<Link href={`${base}/create`} className="mt-4 inline-block text-indigo-600">Create your first class</Link>}</div>:<div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{visible.map(c=><article key={c._id} className="overflow-hidden rounded-2xl border bg-white shadow-sm"><div className="flex h-40 items-center justify-center bg-indigo-50">{c.thumbnail?<img src={c.thumbnail} alt="" className="h-full w-full object-cover"/>:<BookOpen size={48} className="text-indigo-400"/>}</div><div className="space-y-3 p-5"><div className="flex justify-between gap-2 text-xs"><span className="text-slate-500">{c.category}</span><span className={c.status==='published'?'text-emerald-700':'text-amber-700'}>{c.status}</span></div><h2 className="font-bold text-slate-900">{c.title}</h2><p className="line-clamp-2 text-sm text-slate-500">{c.description}</p><p className="text-xs text-slate-500">{c.difficulty} · {c.lessonCount??0} lessons</p><div className="flex flex-wrap gap-2 border-t pt-4"><Link href={`${base}/${c._id}`} className="rounded-lg border px-3 py-2 text-sm">Manage</Link><Link href={`${base}/${c._id}/upload`} className="flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm text-white"><Video size={16}/>Add lesson</Link></div></div></article>)}</div>}
+ </div>;
+}
