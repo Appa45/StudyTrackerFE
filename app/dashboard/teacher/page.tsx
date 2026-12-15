@@ -111,11 +111,11 @@ export default function TeacherDashboard() {
         </div>
 
         <Link
-          href="/dashboard/teacher/courses/create"
+          href="/dashboard/teacher/createClass"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
         >
           <Plus size={18} />
-          Create Course
+          Add New Class
         </Link>
       </section>
 

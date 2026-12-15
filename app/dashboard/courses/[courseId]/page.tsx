@@ -1,11 +1,9 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   Play,
-  Pause,
   CheckCircle2,
   Circle,
   Clock,
@@ -17,127 +15,99 @@ import {
   X,
   ListVideo,
   GraduationCap,
-  FileText,
 } from "lucide-react";
 
 type Lesson = {
-  id: number;
+  _id: string;
   title: string;
-  duration: string;
+  description?: string;
+  duration: number;
   videoUrl: string;
+  videoType: "cloudinary" | "youtube";
 };
-
-type Module = {
-  id: number;
-  title: string;
-  lessons: Lesson[];
+type Module = { _id: string; title: string; lessons: Lesson[] };
+type ClassData = {
+  _id: string; title: string; description: string; category: string;
+  difficulty: string; status: "draft" | "published";
+  teacher?: { _id: string; name: string } | string;
+  modules: Module[];
 };
-
-const courseModules: Module[] = [
-  {
-    id: 1,
-    title: "Module 1: React Fundamentals",
-    lessons: [
-      {
-        id: 1,
-        title: "Introduction to React",
-        duration: "08:25",
-        videoUrl: "https://www.youtube.com/embed/SqcY0GlETPk",
-      },
-      {
-        id: 2,
-        title: "Setting up React Environment",
-        duration: "12:40",
-        videoUrl: "https://www.youtube.com/embed/SqcY0GlETPk",
-      },
-      {
-        id: 3,
-        title: "Understanding JSX",
-        duration: "10:15",
-        videoUrl: "https://www.youtube.com/embed/SqcY0GlETPk",
-      },
-      {
-        id: 4,
-        title: "Components and Props",
-        duration: "15:30",
-        videoUrl: "https://www.youtube.com/embed/SqcY0GlETPk",
-      },
-    ],
-  },
-  {
-    id: 2,
-    title: "Module 2: React Hooks",
-    lessons: [
-      {
-        id: 5,
-        title: "Introduction to React Hooks",
-        duration: "09:20",
-        videoUrl: "https://www.youtube.com/embed/SqcY0GlETPk",
-      },
-      {
-        id: 6,
-        title: "Understanding useState",
-        duration: "14:10",
-        videoUrl: "https://www.youtube.com/embed/SqcY0GlETPk",
-      },
-      {
-        id: 7,
-        title: "Understanding useEffect",
-        duration: "18:45",
-        videoUrl: "https://www.youtube.com/embed/SqcY0GlETPk",
-      },
-    ],
-  },
-  {
-    id: 3,
-    title: "Module 3: Advanced React",
-    lessons: [
-      {
-        id: 8,
-        title: "Context API",
-        duration: "16:20",
-        videoUrl: "https://www.youtube.com/embed/SqcY0GlETPk",
-      },
-      {
-        id: 9,
-        title: "Performance Optimization",
-        duration: "20:15",
-        videoUrl: "https://www.youtube.com/embed/SqcY0GlETPk",
-      },
-    ],
-  },
-];
-
+const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
+function formatDuration(seconds: number) {
+  const total = Math.max(0, Math.floor(Number(seconds) || 0));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+function youtubeEmbed(value: string) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return null;
+    let id: string | null = null;
+    if (url.hostname === "youtu.be") id = url.pathname.split("/")[1];
+    if (["youtube.com", "www.youtube.com", "m.youtube.com", "www.youtube-nocookie.com"].includes(url.hostname)) {
+      id = url.pathname === "/watch" ? url.searchParams.get("v") : /^\/(embed|shorts)\//.test(url.pathname) ? url.pathname.split("/")[2] : null;
+    }
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  } catch { return null; }
+}
 export default function CourseDetailsPage() {
-  const params = useParams();
+  const params = useParams<{ courseId: string }>();
+  return <ClassDetails key={params.courseId} courseId={params.courseId} />;
+}
+function ClassDetails({ courseId }: { courseId: string }) {
   const router = useRouter();
-
-  const courseId = params.courseId;
-
-  const [completedLessons, setCompletedLessons] = useState<number[]>([]);
-  const [activeLessonId, setActiveLessonId] = useState(1);
-  const [expandedModules, setExpandedModules] = useState<number[]>([1, 2, 3]);
+  const [classData, setClassData] = useState<ClassData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [completedLessons, setCompletedLessons] = useState<string[]>([]);
+  const [activeLessonId, setActiveLessonId] = useState<string>("");
+  const [expandedModules, setExpandedModules] = useState<string[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      setLoading(true); setError("");
+      try {
+        const res = await fetch(`${API}/classes/${encodeURIComponent(courseId)}`, {
+          credentials: "include", cache: "no-store", signal: controller.signal,
+        });
+        const body = await res.json();
+        if (!res.ok || !body.success || !body.data) throw new Error(body.message || body.error || "Unable to load class.");
+        const data: ClassData = body.data;
+        if (data.status !== "published") throw new Error("This class is not published.");
+        if (controller.signal.aborted) return;
+        setClassData(data);
+        setExpandedModules(data.modules.map(m => m._id));
+        setActiveLessonId(data.modules.flatMap(m => m.lessons)[0]?._id || "");
+        setCompletedLessons([]);
+      } catch (e) {
+        if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Unable to load class.");
+      } finally { if (!controller.signal.aborted) setLoading(false); }
+    }
+    void load();
+    return () => controller.abort();
+  }, [courseId, retry]);
+  const courseModules = useMemo(() => classData?.modules ?? [], [classData]);
   const [showSidebar, setShowSidebar] = useState(true);
   const [activeTab, setActiveTab] = useState("Overview");
 
   const allLessons = useMemo(
     () => courseModules.flatMap((module) => module.lessons),
-    []
+    [courseModules]
   );
 
   const activeLesson = allLessons.find(
-    (lesson) => lesson.id === activeLessonId
+    (lesson) => lesson._id === activeLessonId
   );
 
   const currentIndex = allLessons.findIndex(
-    (lesson) => lesson.id === activeLessonId
+    (lesson) => lesson._id === activeLessonId
   );
 
   const progress = Math.round(
-    (completedLessons.length / allLessons.length) * 100
+    allLessons.length ? (completedLessons.length / allLessons.length) * 100 : 0
   );
 
-  const toggleComplete = (lessonId: number) => {
+  const toggleComplete = (lessonId: string) => {
     setCompletedLessons((previous) =>
       previous.includes(lessonId)
         ? previous.filter((id) => id !== lessonId)
@@ -145,7 +115,7 @@ export default function CourseDetailsPage() {
     );
   };
 
-  const toggleModule = (moduleId: number) => {
+  const toggleModule = (moduleId: string) => {
     setExpandedModules((previous) =>
       previous.includes(moduleId)
         ? previous.filter((id) => id !== moduleId)
@@ -158,17 +128,15 @@ export default function CourseDetailsPage() {
       direction === "next" ? currentIndex + 1 : currentIndex - 1;
 
     if (nextIndex >= 0 && nextIndex < allLessons.length) {
-      setActiveLessonId(allLessons[nextIndex].id);
+      setActiveLessonId(allLessons[nextIndex]._id);
     }
   };
 
-  if (!activeLesson) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <p className="text-slate-500">Loading course...</p>
-      </div>
-    );
-  }
+  if (loading) return <div className="p-10 text-center text-slate-500">Loading class...</div>;
+  if (error || !classData) return <div className="rounded-xl border bg-white p-8 text-center"><p role="alert">{error || "Class not found."}</p><button className="m-3 text-indigo-600" onClick={() => setRetry(n => n + 1)}>Retry</button><button onClick={() => router.push("/dashboard/courses")}>Back to classes</button></div>;
+  if (!activeLesson) return <div className="rounded-xl border bg-white p-8"><h1 className="text-xl font-bold">{classData.title}</h1><p className="mt-3 text-slate-500">No lessons available yet.</p><button className="mt-4 text-indigo-600" onClick={() => router.push("/dashboard/courses")}>Back to classes</button></div>;
+  const embed = activeLesson.videoType === "youtube" ? youtubeEmbed(activeLesson.videoUrl) : null;
+  const teacherName = typeof classData.teacher === "object" ? classData.teacher?.name : undefined;
 
   return (
     <main className="min-h-screen bg-[#f8fafc] text-slate-900">
@@ -178,9 +146,9 @@ export default function CourseDetailsPage() {
         <div className="flex h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => router.push("/courses")}
+              onClick={() => router.push("/dashboard/courses")}
               className="rounded-lg p-2 transition hover:bg-slate-100"
-              aria-label="Back to courses"
+              aria-label="Back to classes"
             >
               <ChevronLeft size={21} />
             </button>
@@ -199,7 +167,7 @@ export default function CourseDetailsPage() {
           <button
             onClick={() => setShowSidebar(!showSidebar)}
             className="rounded-lg border border-slate-200 p-2 hover:bg-slate-50"
-            aria-label="Toggle course playlist"
+            aria-label="Toggle class playlist"
           >
             {showSidebar ? <X size={19} /> : <Menu size={19} />}
           </button>
@@ -211,13 +179,13 @@ export default function CourseDetailsPage() {
         {/* Breadcrumb */}
         <div className="mb-5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
           <button
-            onClick={() => router.push("/courses")}
+            onClick={() => router.push("/dashboard/courses")}
             className="hover:text-indigo-600"
           >
-            Courses
+            Classes
           </button>
           <ChevronRight size={15} />
-          <span>React Development</span>
+          <span>{classData.category}</span>
           <ChevronRight size={15} />
           <span className="font-medium text-slate-800">
             Lesson {currentIndex + 1}
@@ -238,14 +206,11 @@ export default function CourseDetailsPage() {
             {/* Video Player */}
             <div className="overflow-hidden rounded-2xl bg-black shadow-lg">
               <div className="aspect-video w-full">
-                <iframe
-                  key={activeLesson.id}
-                  src={activeLesson.videoUrl}
-                  title={activeLesson.title}
-                  className="h-full w-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
+                {activeLesson.videoType === "youtube" ? (
+                  embed ? <iframe key={activeLesson._id} src={embed} title={activeLesson.title} className="h-full w-full" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : <p className="p-6 text-white">Invalid YouTube video URL.</p>
+                ) : (
+                  <video key={activeLesson._id} src={activeLesson.videoUrl} controls playsInline preload="metadata" className="h-full w-full" onEnded={() => setCompletedLessons(prev => prev.includes(activeLesson._id) ? prev : [...prev, activeLesson._id])} />
+                )}
               </div>
             </div>
 
@@ -253,12 +218,12 @@ export default function CourseDetailsPage() {
             <div className="mt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-                  React Development
+                  {classData.category}
                 </span>
 
                 <span className="flex items-center gap-1.5 text-sm text-slate-500">
                   <Clock size={16} />
-                  {activeLesson.duration}
+                  {formatDuration(activeLesson.duration)}
                 </span>
               </div>
 
@@ -267,9 +232,10 @@ export default function CourseDetailsPage() {
               </h1>
 
               <p className="mt-2 text-sm text-slate-500">
-                Complete React.js Masterclass
+                {classData.title}{teacherName ? ` · By ${teacherName}` : ""}
               </p>
 
+              {activeLesson.description && <p className="mt-3 text-sm text-slate-600">{activeLesson.description}</p>}
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => goToLesson("previous")}
@@ -290,15 +256,15 @@ export default function CourseDetailsPage() {
                 </button>
 
                 <button
-                  onClick={() => toggleComplete(activeLesson.id)}
+                  onClick={() => toggleComplete(activeLesson._id)}
                   className={`ml-auto flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-                    completedLessons.includes(activeLesson.id)
+                    completedLessons.includes(activeLesson._id)
                       ? "bg-emerald-50 text-emerald-700"
                       : "border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50"
                   }`}
                 >
                   <CheckCircle2 size={17} />
-                  {completedLessons.includes(activeLesson.id)
+                  {completedLessons.includes(activeLesson._id)
                     ? "Completed"
                     : "Mark as Complete"}
                 </button>
@@ -328,13 +294,10 @@ export default function CourseDetailsPage() {
             <div className="py-6">
               {activeTab === "Overview" ? (
                 <div>
-                  <h2 className="text-lg font-bold">About this course</h2>
+                  <h2 className="text-lg font-bold">About this class</h2>
 
                   <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
-                    Learn React.js from the fundamentals to advanced
-                    concepts. This course covers components, JSX, props,
-                    state management, React hooks, Context API, and
-                    performance optimization through practical examples.
+                                         {classData.description}
                   </p>
 
                   <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -369,25 +332,9 @@ export default function CourseDetailsPage() {
                 </div>
               ) : (
                 <div>
-                  <h2 className="text-lg font-bold">Course Resources</h2>
+                  <h2 className="text-lg font-bold">Class Resources</h2>
 
-                  <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4">
-                    <div className="flex items-center gap-3">
-                      <FileText className="text-indigo-600" size={22} />
-                      <div>
-                        <p className="text-sm font-semibold">
-                          React Course Notes
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          PDF learning material
-                        </p>
-                      </div>
-                    </div>
-
-                    <span className="text-xs text-slate-400">
-                      Add resource URL
-                    </span>
-                  </div>
+                  <p className="mt-4 text-sm text-slate-500">No resources have been provided for this class.</p>
                 </div>
               )}
             </div>
@@ -399,7 +346,7 @@ export default function CourseDetailsPage() {
               <div className="border-b border-slate-200 p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-lg font-bold">Course Content</h2>
+                    <h2 className="text-lg font-bold">Class Content</h2>
                     <p className="mt-1 text-xs text-slate-500">
                       {courseModules.length} modules · {allLessons.length} lessons
                     </p>
@@ -435,18 +382,18 @@ export default function CourseDetailsPage() {
               <div className="max-h-[700px] overflow-y-auto">
                 {courseModules.map((module) => {
                   const moduleCompleted = module.lessons.filter((lesson) =>
-                    completedLessons.includes(lesson.id)
+                    completedLessons.includes(lesson._id)
                   ).length;
 
-                  const isExpanded = expandedModules.includes(module.id);
+                  const isExpanded = expandedModules.includes(module._id);
 
                   return (
                     <div
-                      key={module.id}
+                      key={module._id}
                       className="border-b border-slate-100 last:border-0"
                     >
                       <button
-                        onClick={() => toggleModule(module.id)}
+                        onClick={() => toggleModule(module._id)}
                         className="flex w-full items-center justify-between gap-3 bg-slate-50 px-5 py-4 text-left transition hover:bg-slate-100"
                       >
                         <div>
@@ -470,15 +417,15 @@ export default function CourseDetailsPage() {
                         <div>
                           {module.lessons.map((lesson) => {
                             const isActive =
-                              activeLessonId === lesson.id;
+                              activeLessonId === lesson._id;
 
                             const isCompleted =
-                              completedLessons.includes(lesson.id);
+                              completedLessons.includes(lesson._id);
 
                             return (
                               <button
-                                key={lesson.id}
-                                onClick={() => setActiveLessonId(lesson.id)}
+                                key={lesson._id}
+                                onClick={() => setActiveLessonId(lesson._id)}
                                 className={`flex w-full items-start gap-3 px-5 py-4 text-left transition ${
                                   isActive
                                     ? "bg-indigo-50"
@@ -517,7 +464,7 @@ export default function CourseDetailsPage() {
 
                                   <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">
                                     <Clock size={12} />
-                                    {lesson.duration}
+                                    {formatDuration(lesson.duration)}
                                   </p>
                                 </div>
                               </button>
