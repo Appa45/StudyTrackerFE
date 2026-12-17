@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Menu, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
 type UserRole = "student" | "teacher" | "admin";
@@ -122,6 +123,17 @@ export default function Sidebar() {
     useState(false);
 
   const [error, setError] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [mobileOpen]);
 
   // Fetch authenticated user from backend
   useEffect(() => {
@@ -237,14 +249,29 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
+    <>
+      <button type="button" onClick={() => setMobileOpen(true)}
+        aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="study-sidebar"
+        className="fixed left-3 top-3 z-40 rounded-xl border border-slate-200 bg-white p-2.5 text-indigo-700 shadow-md lg:hidden">
+        <Menu size={24} />
+      </button>
+      {mobileOpen && (
+        <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-50 bg-black/40 lg:hidden" />
+      )}
+      <aside id="study-sidebar" className={`fixed inset-y-0 left-0 z-[60] h-dvh w-64 max-w-[85vw] shrink-0 border-r border-slate-200 bg-white shadow-xl lg:sticky lg:top-0 lg:z-auto lg:block lg:h-screen lg:max-w-none lg:shadow-none ${mobileOpen ? "block" : "hidden"}`}>
+        <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)}
+          className="absolute right-2 top-2 rounded-lg bg-white p-1 text-slate-500 lg:hidden">
+          <X size={20} />
+        </button>
 
-      <div className="flex h-full flex-col">
+      <div className="flex h-full min-h-0 flex-col">
 
         {/* Logo */}
         <div className="border-b border-slate-100 px-6 py-5">
           <Link
             href={dashboardHref}
+            onClick={() => setMobileOpen(false)}
             className="flex items-center gap-3"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-lg text-white shadow-sm">
@@ -345,6 +372,7 @@ export default function Sidebar() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={() => setMobileOpen(false)}
                     aria-current={
                       isActive ? "page" : undefined
                     }
@@ -394,5 +422,6 @@ export default function Sidebar() {
 
       </div>
     </aside>
+    </>
   );
 }
