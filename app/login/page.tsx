@@ -10,6 +10,7 @@ import {
 
 import AuthShell from "../../components/auth/AuthShell";
 import FormInput from "../../components/ui/FormInput";
+import { initializeNativeSession } from "../../components/utils/nativeBridge";
 
 interface LoginErrors {
   email?: string;
@@ -131,13 +132,14 @@ export default function LoginPage() {
       }
 
       // Backend sets the JWT in an httpOnly cookie.
+      await initializeNativeSession(API_URL);
       redirectByRole(data.user);
     } catch (error) {
       console.error("Login error:", error);
 
       setErrors({
         general:
-          "Unable to connect to the server. Please make sure the backend is running.",
+          error instanceof Error ? error.message : "Unable to connect to the server.",
       });
     } finally {
       setIsLoading(false);
@@ -188,13 +190,14 @@ export default function LoginPage() {
 
       // The backend must verify the Google credential
       // and set the StudyTrack authentication cookie.
+      await initializeNativeSession(API_URL);
       redirectByRole(data.user);
     } catch (error) {
       console.error("Google login error:", error);
 
       setErrors({
         general:
-          "Unable to connect to the server. Please try again.",
+          error instanceof Error ? error.message : "Unable to connect to the server.",
       });
     } finally {
       setIsGoogleLoading(false);
