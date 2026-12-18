@@ -26,7 +26,7 @@ import {
   type TeacherClass,
 } from '../../../api/classVideoService';
 
-const base = '/dashboard/teacher/courses';
+const base = '/dashboard/teacher/';
 
 function getLessonCount(item: TeacherClass) {
   return item.lessonCount ??
@@ -230,7 +230,7 @@ export default function MyClasses() {
           </button>
 
           <Link
-            href={`${base}/create`}
+            href={`${base}/createClass`}
             className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
           >
             <Plus size={18} />

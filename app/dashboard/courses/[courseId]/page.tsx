@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   Play,
@@ -60,12 +60,15 @@ function ClassDetails({ courseId }: { courseId: string }) {
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<string[]>([]);
+  const [progressError, setProgressError] = useState("");
+  const [savingLessons, setSavingLessons] = useState<string[]>([]);
+  const pending = useRef(new Set<string>());
   const [activeLessonId, setActiveLessonId] = useState<string>("");
   const [expandedModules, setExpandedModules] = useState<string[]>([]);
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
-      setLoading(true); setError("");
+      setLoading(true); setError(""); setProgressError("");
       try {
         const res = await fetch(`${API}/classes/${encodeURIComponent(courseId)}`, {
           credentials: "include", cache: "no-store", signal: controller.signal,
@@ -74,11 +77,20 @@ function ClassDetails({ courseId }: { courseId: string }) {
         if (!res.ok || !body.success || !body.data) throw new Error(body.message || body.error || "Unable to load class.");
         const data: ClassData = body.data;
         if (data.status !== "published") throw new Error("This class is not published.");
+        const progressRes = await fetch(`${API}/classes/${encodeURIComponent(courseId)}/progress`, {
+          credentials: "include", cache: "no-store", signal: controller.signal,
+        });
+        const progressBody = await progressRes.json();
+        if (!progressRes.ok || !progressBody.success || !Array.isArray(progressBody.data?.completedLessons)) {
+          throw new Error(progressBody.message || progressBody.error || "Unable to load saved progress.");
+        }
         if (controller.signal.aborted) return;
+        const lessons = data.modules.flatMap(m => m.lessons);
+        const saved = new Set<string>(progressBody.data.completedLessons);
         setClassData(data);
         setExpandedModules(data.modules.map(m => m._id));
-        setActiveLessonId(data.modules.flatMap(m => m.lessons)[0]?._id || "");
-        setCompletedLessons([]);
+        setActiveLessonId((lessons.find(l => !saved.has(l._id)) || lessons[0])?._id || "");
+        setCompletedLessons(lessons.filter(l => saved.has(l._id)).map(l => l._id));
       } catch (e) {
         if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Unable to load class.");
       } finally { if (!controller.signal.aborted) setLoading(false); }
@@ -103,16 +115,33 @@ function ClassDetails({ courseId }: { courseId: string }) {
     (lesson) => lesson._id === activeLessonId
   );
 
-  const progress = Math.round(
+  const isClassCompleted = allLessons.length > 0 && allLessons.every(l => completedLessons.includes(l._id));
+  const progress = isClassCompleted ? 100 : Math.min(99, Math.round(
     allLessons.length ? (completedLessons.length / allLessons.length) * 100 : 0
-  );
+  ));
 
-  const toggleComplete = (lessonId: string) => {
-    setCompletedLessons((previous) =>
-      previous.includes(lessonId)
-        ? previous.filter((id) => id !== lessonId)
-        : [...previous, lessonId]
-    );
+  const markLessonComplete = async (lessonId: string) => {
+    if (completedLessons.includes(lessonId) || pending.current.has(lessonId)) return;
+    pending.current.add(lessonId);
+    setSavingLessons(prev => [...prev, lessonId]);
+    setProgressError("");
+    try {
+      const response = await fetch(`${API}/classes/${encodeURIComponent(courseId)}/progress/${encodeURIComponent(lessonId)}`, {
+        method: "PUT", credentials: "include", cache: "no-store",
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success || !Array.isArray(result.data?.completedLessons) || !result.data.completedLessons.includes(lessonId)) {
+        throw new Error(result.message || result.error || "Unable to save lesson completion.");
+      }
+      const validIds = new Set(allLessons.map(l => l._id));
+      const savedIds: string[] = result.data.completedLessons;
+      setCompletedLessons(prev => [...new Set([...prev, ...savedIds])].filter(id => validIds.has(id)));
+    } catch (err) {
+      setProgressError(err instanceof Error ? err.message : "Unable to save progress. Select the lesson and try again.");
+    } finally {
+      pending.current.delete(lessonId);
+      setSavingLessons(prev => prev.filter(id => id !== lessonId));
+    }
   };
 
   const toggleModule = (moduleId: string) => {
@@ -209,7 +238,7 @@ function ClassDetails({ courseId }: { courseId: string }) {
                 {activeLesson.videoType === "youtube" ? (
                   embed ? <iframe key={activeLesson._id} src={embed} title={activeLesson.title} className="h-full w-full" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : <p className="p-6 text-white">Invalid YouTube video URL.</p>
                 ) : (
-                  <video key={activeLesson._id} src={activeLesson.videoUrl} controls playsInline preload="metadata" className="h-full w-full" onEnded={() => setCompletedLessons(prev => prev.includes(activeLesson._id) ? prev : [...prev, activeLesson._id])} />
+                  <video key={activeLesson._id} src={activeLesson.videoUrl} controls playsInline preload="metadata" className="h-full w-full" onEnded={() => void markLessonComplete(activeLesson._id)} />
                 )}
               </div>
             </div>
@@ -256,7 +285,8 @@ function ClassDetails({ courseId }: { courseId: string }) {
                 </button>
 
                 <button
-                  onClick={() => toggleComplete(activeLesson._id)}
+                  onClick={() => void markLessonComplete(activeLesson._id)}
+                  disabled={completedLessons.includes(activeLesson._id) || savingLessons.includes(activeLesson._id)}
                   className={`ml-auto flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                     completedLessons.includes(activeLesson._id)
                       ? "bg-emerald-50 text-emerald-700"
@@ -266,10 +296,13 @@ function ClassDetails({ courseId }: { courseId: string }) {
                   <CheckCircle2 size={17} />
                   {completedLessons.includes(activeLesson._id)
                     ? "Completed"
-                    : "Mark as Complete"}
+                    : savingLessons.includes(activeLesson._id) ? "Saving..." : "Mark as Complete"}
                 </button>
               </div>
             </div>
+
+            {progressError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{progressError} Select the unfinished lesson and tap Mark as Complete to retry.</p>}
+            {isClassCompleted && <div role="status" className="mt-4 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-700"><CheckCircle2 size={24} /><div><p className="font-bold">Class Completed</p><p className="text-sm">You have completed all lessons in this class.</p></div></div>}
 
             {/* Tabs */}
             <div className="mt-8 border-b border-slate-200">
@@ -359,7 +392,7 @@ function ClassDetails({ courseId }: { courseId: string }) {
                 <div className="mt-5">
                   <div className="mb-2 flex items-center justify-between text-xs">
                     <span className="font-medium text-slate-600">
-                      Your progress
+                      {isClassCompleted ? "Class Completed" : "Your progress"}
                     </span>
                     <span className="font-bold text-indigo-600">
                       {progress}%
@@ -368,7 +401,7 @@ function ClassDetails({ courseId }: { courseId: string }) {
 
                   <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-indigo-600 transition-all"
+                      className={`h-full rounded-full transition-all ${isClassCompleted ? "bg-emerald-600" : "bg-indigo-600"}`}
                       style={{ width: `${progress}%` }}
                     />
                   </div>
