@@ -20,7 +20,7 @@ export async function uploadMedia(
   // Get signed credentials from backend
 
   const { data } = await axios.get(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/uploads/signature`,
+    `${process.env.NEXT_PUBLIC_API_URL}/uploads/signature`,
     {
       params: { resourceType },
       withCredentials: true,

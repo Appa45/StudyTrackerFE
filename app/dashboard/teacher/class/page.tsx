@@ -18,6 +18,7 @@ import {
   Loader2,
   Globe,
   CheckCircle2,
+  Pencil,
 } from 'lucide-react';
 
 import {
@@ -26,7 +27,7 @@ import {
   type TeacherClass,
 } from '../../../api/classVideoService';
 
-const base = '/dashboard/teacher/';
+const base = '/dashboard/teacher';
 
 function getLessonCount(item: TeacherClass) {
   return item.lessonCount ??
@@ -378,7 +379,7 @@ export default function MyClasses() {
 
           {!classes.length && (
             <Link
-              href={`${base}/create`}
+              href={`${base}/createClass`}
               className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm text-white"
             >
               <Plus size={18} />
@@ -410,6 +411,8 @@ export default function MyClasses() {
               firstVideo?.thumbnail;
 
             const lessonCount = getLessonCount(item);
+            const classPath = `${base}/class/${encodeURIComponent(item._id)}`;
+            const firstModule = item.modules?.[0];
 
             return (
               <article
@@ -547,21 +550,29 @@ export default function MyClasses() {
                     <div className="flex gap-2">
 
                       <Link
-                        href={`${base}/${item._id}`}
+                        href={classPath}
                         className="flex flex-1 items-center justify-center rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                       >
                         Manage
                       </Link>
 
                       <Link
-                        href={`${base}/${item._id}/upload`}
+                        href={firstModule ? `${classPath}/modules/${encodeURIComponent(firstModule._id)}/lessons/add` : classPath}
                         className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
                       >
                         <Video size={16} />
-                        Add lesson
+                        {firstModule ? "Add lesson" : "Add module"}
                       </Link>
 
                     </div>
+
+                    <Link
+                      href={`${classPath}/edit`}
+                      className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      <Pencil size={16} />
+                      Edit Class
+                    </Link>
 
                     {item.status === 'draft' && (
                       <button
