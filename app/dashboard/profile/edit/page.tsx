@@ -1,5 +1,7 @@
 "use client";
 
+import ProfileImageUpload from "@/components/profile/ProfileImageUpload";
+
 import WorkspaceBanner from "@/components/dashboard/WorkspaceBanner";
 
 import ProfileLoader from "../../../../components/profile/ProfileLoader";
@@ -16,13 +18,16 @@ export default function EditProfilePage() {
 
       <ProfileLoader>
         {user => (
-          <UpdateProfileForm
-            user={{
-              ...user,
-              preferredDifficulty: user.preferences?.preferredDifficulty ?? user.preferredDifficulty,
-              dailyStudyGoal: user.preferences?.dailyGoal ?? user.dailyStudyGoal,
-            }}
-          />
+          <>
+            <ProfileImageUpload profile={user} />
+            <UpdateProfileForm
+              user={{
+                ...user,
+                preferredDifficulty: user.preferences?.preferredDifficulty ?? user.preferredDifficulty,
+                dailyStudyGoal: user.preferences?.dailyGoal ?? user.dailyStudyGoal,
+              }}
+            />
+          </>
         )}
       </ProfileLoader>
 

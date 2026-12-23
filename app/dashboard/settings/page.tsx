@@ -1,5 +1,7 @@
 "use client";
 
+import ProfileImageUpload from "@/components/profile/ProfileImageUpload";
+
 import WorkspaceBanner from "@/components/dashboard/WorkspaceBanner";
 
 
@@ -32,6 +34,7 @@ function SettingsContent(profile: User) {
 
       <div className="space-y-3">
         <SettingsSection title="Profile" icon={CircleUserRound} color="bg-blue-50 text-blue-700" description="Name, email and contact details">
+          <ProfileImageUpload profile={profile} />
           <Details rows={[
             ["Name", profile.name],
             ["Email", profile.email],

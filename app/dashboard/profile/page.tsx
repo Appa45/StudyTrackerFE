@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/profile/ProfileImageUpload";
+
 import WorkspaceBanner from "@/components/dashboard/WorkspaceBanner";
 
 import { ChartNoAxesColumnIncreasing, Clock3, Pencil, Target } from "lucide-react";
@@ -59,11 +61,9 @@ function ProfileContent(user: User) {
         <section className="min-w-0 rounded-3xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
           <h2 className="text-lg font-bold">Personal Information</h2>
           <div className="flex items-center gap-4 py-6">
-            {user.avatar ? (
-              <img src={user.avatar} alt="" className="size-16 shrink-0 rounded-full object-cover" />
-            ) : (
-              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-indigo-100 text-xl font-bold text-indigo-800">{initials}</span>
-            )}
+            <span className="grid size-16 shrink-0 place-items-center rounded-full bg-indigo-100 text-xl font-bold text-indigo-800">
+              <Avatar src={user.profileImage ?? user.avatar} initials={initials} />
+            </span>
             <div className="min-w-0 [overflow-wrap:anywhere]">
               <p className="text-lg font-bold">{user.name}</p>
               <p className="text-sm text-slate-600">{user.email}</p>

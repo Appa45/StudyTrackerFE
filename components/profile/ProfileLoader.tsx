@@ -15,6 +15,7 @@ export interface User {
   email: string;
   phone?: string;
   bio?: string;
+  profileImage?: string;
   avatar?: string;
   role?: string;
   preferredDifficulty?: "Beginner" | "Intermediate" | "Advanced";

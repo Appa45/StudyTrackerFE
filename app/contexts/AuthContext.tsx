@@ -22,6 +22,7 @@ export interface AuthUser {
   role: UserRole;
   phone?: string;
   bio?: string;
+  profileImage?: string;
 }
 
 interface AuthContextType {
@@ -29,6 +30,7 @@ interface AuthContextType {
   isLoading: boolean;
   error: string | null;
   isAuthenticated: boolean;
+  updateProfileImage: (url: string) => void;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -153,6 +155,7 @@ export function AuthProvider({
         isLoading,
         error,
         isAuthenticated: Boolean(user),
+        updateProfileImage: profileImage => setUser(current => current && { ...current, profileImage }),
         refreshUser,
         logout,
       }}

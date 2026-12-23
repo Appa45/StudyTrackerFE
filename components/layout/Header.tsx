@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/profile/ProfileImageUpload";
+
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../app/contexts/AuthContext";
 import BookLogo from "../BookLogo";
@@ -209,7 +211,7 @@ export default function Header() {
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
                 {profileLoading
                   ? "..."
-                  : initials}
+                  : <Avatar src={user?.profileImage} initials={initials} />}
               </div>
 
               {/* User information */}
@@ -246,7 +248,7 @@ export default function Header() {
                   <div className="flex items-center gap-3">
 
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
-                      {initials}
+                      <Avatar src={user?.profileImage} initials={initials} />
                     </div>
 
                     <div className="min-w-0">
