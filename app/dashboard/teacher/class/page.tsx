@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { formatDuration, totalSeconds } from "@/lib/duration";
 import Link from 'next/link';
 
 import {
@@ -36,36 +37,6 @@ function getLessonCount(item: TeacherClass) {
         total + (module.lessons?.length ?? 0),
       0
     );
-}
-
-function getDuration(item: TeacherClass) {
-  return item.totalDuration ??
-    (item.modules ?? []).reduce(
-      (total, module) =>
-        total +
-        (module.lessons ?? []).reduce(
-          (sum, lesson) => sum + (lesson.duration ?? 0),
-          0
-        ),
-      0
-    );
-}
-
-function formatDuration(seconds: number) {
-  if (!seconds) return '0 min';
-
-  const minutes = Math.floor(seconds / 60);
-  const hours = Math.floor(minutes / 60);
-
-  if (hours > 0) {
-    return `${hours}h ${minutes % 60}m`;
-  }
-
-  if (minutes === 0) {
-    return `${Math.floor(seconds)} sec`;
-  }
-
-  return `${minutes} min`;
 }
 
 export default function MyClasses() {
@@ -503,7 +474,7 @@ export default function MyClasses() {
 
                     <div className="flex items-center gap-2 text-xs text-slate-600">
                       <Clock size={16} />
-                      {formatDuration(getDuration(item))}
+                      {formatDuration(totalSeconds(lessons, item.totalDuration, item.lessonCount))}
                     </div>
 
                     <div className="flex items-center gap-2 text-xs text-slate-600">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { formatDuration, hasDuration, totalSeconds } from "@/lib/duration";
 import { useParams, useRouter } from "next/navigation";
 import {
   Play,
@@ -21,7 +22,7 @@ type Lesson = {
   _id: string;
   title: string;
   description?: string;
-  duration: number;
+  duration?: number;
   videoUrl: string;
   videoType: "cloudinary" | "youtube";
 };
@@ -30,13 +31,10 @@ type ClassData = {
   _id: string; title: string; description: string; category: string;
   difficulty: string; status: "draft" | "published";
   teacher?: { _id: string; name: string } | string;
+  totalDuration?: number;
   modules: Module[];
 };
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
-function formatDuration(seconds: number) {
-  const total = Math.max(0, Math.floor(Number(seconds) || 0));
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-}
 function youtubeEmbed(value: string) {
   try {
     const url = new URL(value);
@@ -98,7 +96,13 @@ function ClassDetails({ courseId }: { courseId: string }) {
     void load();
     return () => controller.abort();
   }, [courseId, retry]);
-  const courseModules = useMemo(() => classData?.modules ?? [], [classData]);
+  const [measured, setMeasured] = useState<Record<string, number>>({});
+  const courseModules = useMemo(() => (classData?.modules ?? []).map(module => ({
+    ...module,
+    lessons: module.lessons.map(lesson => hasDuration(lesson.duration)
+      ? lesson
+      : { ...lesson, duration: measured[lesson._id] }),
+  })), [classData, measured]);
   const [showSidebar, setShowSidebar] = useState(true);
   const [activeTab, setActiveTab] = useState("Overview");
 
@@ -164,6 +168,11 @@ function ClassDetails({ courseId }: { courseId: string }) {
   if (loading) return <div className="p-10 text-center text-slate-500">Loading class...</div>;
   if (error || !classData) return <div className="rounded-xl border bg-white p-8 text-center"><p role="alert">{error || "Class not found."}</p><button className="m-3 text-indigo-600" onClick={() => setRetry(n => n + 1)}>Retry</button><button onClick={() => router.push("/dashboard/courses")}>Back to classes</button></div>;
   if (!activeLesson) return <div className="rounded-xl border bg-white p-8"><h1 className="text-xl font-bold">{classData.title}</h1><p className="mt-3 text-slate-500">No lessons available yet.</p><button className="mt-4 text-indigo-600" onClick={() => router.push("/dashboard/courses")}>Back to classes</button></div>;
+  // The server total can omit lessons whose metadata was missing at upload.
+  const needsMeasurement = classData.modules.some(module =>
+    module.lessons.some(lesson => !hasDuration(lesson.duration))
+  );
+  const duration = totalSeconds(allLessons, needsMeasurement ? undefined : classData.totalDuration);
   const embed = activeLesson.videoType === "youtube" ? youtubeEmbed(activeLesson.videoUrl) : null;
   const teacherName = typeof classData.teacher === "object" ? classData.teacher?.name : undefined;
 
@@ -171,7 +180,7 @@ function ClassDetails({ courseId }: { courseId: string }) {
     <main className="min-h-screen bg-[#f8fafc] text-slate-900">
 
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
         <div className="flex h-16 items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
@@ -238,7 +247,19 @@ function ClassDetails({ courseId }: { courseId: string }) {
                 {activeLesson.videoType === "youtube" ? (
                   embed ? <iframe key={activeLesson._id} src={embed} title={activeLesson.title} className="h-full w-full" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : <p className="p-6 text-white">Invalid YouTube video URL.</p>
                 ) : (
-                  <video key={activeLesson._id} src={activeLesson.videoUrl} controls playsInline preload="metadata" className="h-full w-full" onEnded={() => void markLessonComplete(activeLesson._id)} />
+                  <video
+                    key={activeLesson._id}
+                    src={activeLesson.videoUrl}
+                    controls playsInline preload="metadata"
+                    className="h-full w-full"
+                    onLoadedMetadata={event => {
+                      const seconds = event.currentTarget.duration;
+                      if (!hasDuration(activeLesson.duration) && hasDuration(seconds)) {
+                        setMeasured(previous => ({ ...previous, [activeLesson._id]: seconds }));
+                      }
+                    }}
+                    onEnded={() => void markLessonComplete(activeLesson._id)}
+                  />
                 )}
               </div>
             </div>
@@ -252,7 +273,7 @@ function ClassDetails({ courseId }: { courseId: string }) {
 
                 <span className="flex items-center gap-1.5 text-sm text-slate-500">
                   <Clock size={16} />
-                  {formatDuration(activeLesson.duration)}
+                  {formatDuration(activeLesson.duration, true)}
                 </span>
               </div>
 
@@ -381,7 +402,7 @@ function ClassDetails({ courseId }: { courseId: string }) {
                   <div>
                     <h2 className="text-lg font-bold">Class Content</h2>
                     <p className="mt-1 text-xs text-slate-500">
-                      {courseModules.length} modules · {allLessons.length} lessons
+                      {courseModules.length} {courseModules.length === 1 ? "module" : "modules"} · {allLessons.length} {allLessons.length === 1 ? "lesson" : "lessons"} · {formatDuration(duration)}
                     </p>
                   </div>
 
@@ -434,7 +455,7 @@ function ClassDetails({ courseId }: { courseId: string }) {
                             {module.title}
                           </h3>
                           <p className="mt-1 text-xs text-slate-500">
-                            {moduleCompleted}/{module.lessons.length} lessons completed
+                            {moduleCompleted}/{module.lessons.length} lessons completed · {formatDuration(totalSeconds(module.lessons))}
                           </p>
                         </div>
 
@@ -497,7 +518,7 @@ function ClassDetails({ courseId }: { courseId: string }) {
 
                                   <p className="mt-1 flex items-center gap-1 text-xs text-slate-400">
                                     <Clock size={12} />
-                                    {formatDuration(lesson.duration)}
+                                    {formatDuration(lesson.duration, true)}
                                   </p>
                                 </div>
                               </button>

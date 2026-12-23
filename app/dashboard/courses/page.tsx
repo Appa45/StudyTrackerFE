@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { formatDuration, hasDuration, totalSeconds } from "@/lib/duration";
 import Link from "next/link";
 import {
   Search,
@@ -22,17 +23,13 @@ type ClassData = {
   thumbnail?: string;
   teacher?: { _id: string; name: string } | string | null;
   status: "draft" | "published";
+  totalDuration?: number;
   lessonCount?: number;
-  modules?: { lessons?: { duration?: number }[] }[];
+  modules?: { lessons?: { duration?: number; videoUrl?: string; videoType?: string }[] }[];
 };
 
 const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
 const ALL = "All Classes";
-
-function formatDuration(seconds: number) {
-  const minutes = Math.ceil(seconds / 60);
-  return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
-}
 
 export default function CoursesPage() {
   const [search, setSearch] = useState("");
@@ -44,8 +41,6 @@ export default function CoursesPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
     async function load() {
       try {
         const res = await fetch(`${API}/classes`, {
@@ -66,15 +61,60 @@ export default function CoursesPage() {
     return () => controller.abort();
   }, [retry]);
 
+  const [measured, setMeasured] = useState<Record<string, number>>({});
+  useEffect(() => {
+    // Limit concurrent metadata requests for older uploads with missing durations.
+    const urls = new Set<string>();
+    for (const item of classes) {
+      if (hasDuration(item.totalDuration)) continue;
+      for (const lesson of (item.modules ?? []).flatMap(m => m.lessons ?? [])) {
+        if (!hasDuration(lesson.duration) && lesson.videoType !== "youtube" && lesson.videoUrl) {
+          urls.add(lesson.videoUrl);
+        }
+      }
+    }
+    const queue = urls.values();
+    const workers = Array.from({ length: Math.min(2, urls.size) }, () => {
+      let cancel = () => {};
+      function next() {
+        const url = queue.next().value;
+        if (!url) return;
+        const video = document.createElement("video");
+        video.preload = "metadata";
+        const finish = () => {
+          const seconds = video.duration;
+          cancel();
+          if (hasDuration(seconds)) setMeasured(prev => ({ ...prev, [url]: seconds }));
+          next();
+        };
+        const timeout = window.setTimeout(finish, 10000);
+        cancel = () => {
+          window.clearTimeout(timeout);
+          video.onloadedmetadata = video.onerror = null;
+          video.removeAttribute("src");
+          video.load();
+        };
+        video.onloadedmetadata = video.onerror = finish;
+        video.src = url;
+      }
+      next();
+      return () => cancel();
+    });
+    return () => workers.forEach(stop => stop());
+  }, [classes]);
+
   const courses = useMemo(() => classes.map(item => {
     const lessons = (item.modules ?? []).flatMap(module => module.lessons ?? []);
+    const resolved = lessons.map(lesson => ({
+      duration: hasDuration(lesson.duration) ? lesson.duration : measured[lesson.videoUrl ?? ""],
+    }));
     return {
       ...item, id: item._id, level: item.difficulty,
       instructor: typeof item.teacher === "object" && item.teacher ? item.teacher.name : "Teacher",
       lessons: item.lessonCount ?? lessons.length,
-      duration: formatDuration(lessons.reduce((sum, lesson) => sum + (lesson.duration ?? 0), 0)),
+      duration: formatDuration(totalSeconds(resolved, item.totalDuration, item.lessonCount)),
     };
-  }), [classes]);
+  }), [classes, measured]);
   const categories = useMemo(() => [ALL, ...Array.from(new Set(courses.map(c => c.category))).filter(c => c !== ALL).sort()], [courses]);
   const filteredCourses = useMemo(() => courses.filter(course =>
     (activeCategory === ALL || course.category === activeCategory) &&
@@ -176,7 +216,7 @@ export default function CoursesPage() {
           ) : error ? (
             <div role="alert" className="rounded-2xl border border-red-200 bg-white p-8 text-center">
               <p className="text-red-700">{error}</p>
-              <button onClick={() => setRetry(n => n + 1)} className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-white">Retry</button>
+              <button onClick={() => { setLoading(true); setError(""); setRetry(n => n + 1); }} className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-white">Retry</button>
             </div>
           ) : filteredCourses.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
@@ -249,7 +289,7 @@ export default function CoursesPage() {
 
                       <span className="flex items-center gap-1.5">
                         <Clock size={15} />
-                        {course.duration}
+                        {course.duration === "—" ? "Duration unavailable" : course.duration + " total"}
                       </span>
 
 
