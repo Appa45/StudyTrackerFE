@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../../app/contexts/AuthContext";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -8,91 +9,16 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "http://localhost:5000/api";
 
-interface UserProfile {
-  _id: string;
-  name: string;
-  email: string;
-  phone?: string;
-  bio?: string;
-  preferredStudyTime?: string;
-  role?: "student" | "admin";
-
-  preferences?: {
-    dailyGoal?: number;
-    preferredDifficulty?: "Beginner" | "Intermediate" | "Advanced";
-  };
-
-  notifications?: {
-    emailUpdates?: boolean;
-    studyReminders?: boolean;
-    weeklySummary?: boolean;
-  };
-}
-
-interface ProfileResponse {
-  success: boolean;
-  data?: UserProfile;
-  message?: string;
-}
-
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [profileLoading, setProfileLoading] = useState(true);
+  const { user, isLoading: profileLoading } = useAuth();
 
   const router = useRouter();
 
   const profileRef = useRef<HTMLDivElement>(null);
-
-  /*
-   * Fetch logged-in user's profile
-   */
-  useEffect(() => {
-    async function fetchProfile() {
-      try {
-        setProfileLoading(true);
-
-        const response = await fetch(
-          `${API_URL}/users/profile`,
-          {
-            method: "GET",
-            credentials: "include",
-            cache: "no-store",
-          }
-        );
-
-        const result: ProfileResponse =
-          await response.json().catch(() => ({
-            success: false,
-          }));
-
-        if (!response.ok || !result.success) {
-          console.error(
-            "Failed to load profile:",
-            result.message
-          );
-
-          return;
-        }
-
-        if (result.data) {
-          setUser(result.data);
-        }
-      } catch (error) {
-        console.error(
-          "Profile request failed:",
-          error
-        );
-      } finally {
-        setProfileLoading(false);
-      }
-    }
-
-    fetchProfile();
-  }, []);
 
   /*
    * Close profile dropdown when clicking outside

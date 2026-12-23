@@ -67,7 +67,6 @@ export default function LoginPage() {
         setErrors({ general: "Unable to identify your account role. Please contact support." });
         return;
     }
-    router.refresh();
   }
 
   function validateForm() {

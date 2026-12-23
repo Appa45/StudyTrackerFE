@@ -8,52 +8,14 @@ import StatCard from "../../components/dashboard/StatCard";
 import TopicCard from "../../components/dashboard/TopicCard";
 import ProgressOverview from "../../components/dashboard/ProgressOverview";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-
-type TopicStatus =
-  | "Completed"
-  | "In Progress"
-  | "Pending"
-  | "Not Started";
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-}
-
-interface DashboardTopic {
-  id?: string;
-  _id?: string;
-  title: string;
-  subject: string;
-  progress: number;
-  status: TopicStatus;
-}
-
-interface DashboardStats {
-  totalTopics: number;
-  completed: number;
-  inProgress: number;
-  notStarted: number;
-  averageProgress: number;
-}
-
-interface DashboardResponse {
-  success: boolean;
-  data?: {
-    stats?: DashboardStats;
-    todayTopics?: DashboardTopic[];
-    recentTopics?: DashboardTopic[];
-  };
-  message?: string;
-}
+import { useAuth } from "../contexts/AuthContext";
+import { useOverviewLoader, type DashboardStats, type DashboardTopic } from "./OverviewProvider";
 
 export default function DashboardPage() {
   const router = useRouter();
 
-  const [user, setUser] = useState<User | null>(null);
+  const { user } = useAuth();
+  const loadOverview = useOverviewLoader();
 
   const [stats, setStats] = useState<DashboardStats>({
     totalTopics: 0,
@@ -68,62 +30,6 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
-  /*
-   * -------------------------------------------------------
-   * GET CURRENT USER
-   * -------------------------------------------------------
-   */
-  async function getCurrentUser() {
-    const response = await fetch(`${API_URL}/auth/me`, {
-      method: "GET",
-      credentials: "include",
-      cache: "no-store",
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(
-        data.message || "Unable to fetch current user."
-      );
-    }
-
-    return data.user as User;
-  }
-
-  /*
-   * -------------------------------------------------------
-   * GET DASHBOARD DATA
-   * -------------------------------------------------------
-   */
-  async function getDashboardData() {
-    const response = await fetch(
-      `${API_URL}/dashboard/overview`,
-      {
-        method: "GET",
-        credentials: "include",
-        cache: "no-store",
-      }
-    );
-
-    const data: DashboardResponse = await response
-      .json()
-      .catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(
-        data.message || "Unable to load dashboard."
-      );
-    }
-
-    return data;
-  }
-
-  /*
-   * -------------------------------------------------------
-   * LOAD DASHBOARD
-   * -------------------------------------------------------
-   */
   useEffect(() => {
     let isMounted = true;
 
@@ -132,19 +38,8 @@ export default function DashboardPage() {
         setIsLoading(true);
         setError("");
 
-        /*
-         * Fetch user and dashboard data together.
-         * This reduces total waiting time.
-         */
-        const [currentUser, dashboardResponse] =
-          await Promise.all([
-            getCurrentUser(),
-            getDashboardData(),
-          ]);
-
+        const dashboardResponse = await loadOverview();
         if (!isMounted) return;
-
-        setUser(currentUser);
 
         if (dashboardResponse.data?.stats) {
           setStats({
@@ -203,7 +98,7 @@ export default function DashboardPage() {
     return () => {
       isMounted = false;
     };
-  }, [router]);
+  }, [router, loadOverview]);
 
   /*
    * -------------------------------------------------------
@@ -308,7 +203,7 @@ export default function DashboardPage() {
           </p>
 
           <p className="mt-1 text-xs italic text-slate-400">
-            "Discipline today, success tomorrow."
+            &quot;Discipline today, success tomorrow.&quot;
           </p>
         </div>
       </section>
@@ -359,7 +254,7 @@ export default function DashboardPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-sm font-bold text-slate-900">
-                Today's Topics
+                Today&apos;s Topics
               </p>
 
               <p className="mt-1 text-xs text-slate-400">
@@ -549,7 +444,7 @@ export default function DashboardPage() {
 
           <div>
             <p className="text-sm font-bold text-slate-800">
-              You're doing great!
+              You&apos;re doing great!
             </p>
 
             <p className="mt-1 text-xs text-slate-400">

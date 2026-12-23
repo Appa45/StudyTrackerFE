@@ -4,16 +4,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
-
-type UserRole = "student" | "teacher" | "admin";
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: UserRole;
-}
+import { usePathname } from "next/navigation";
+import { dashboardByRole, useAuth, type UserRole } from "../../app/contexts/AuthContext";
 
 interface NavigationItem {
   label: string;
@@ -21,11 +13,6 @@ interface NavigationItem {
   icon: string;
   exact?: boolean;
 }
-
-const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:5000/api"
-).replace(/\/$/, "");
 
 // Student navigation
 const studentNavigation: NavigationItem[] = [
@@ -93,39 +80,25 @@ const navigationByRole: Record<
 };
 
 // Dashboard URL by role
-const dashboardByRole: Record<UserRole, string> = {
-  student: "/dashboard",
-  teacher: "/dashboard/teacher",
-  admin: "/dashboard/admin",
-};
-
 const roleLabels: Record<UserRole, string> = {
   student: "Student",
   teacher: "Teacher",
   admin: "Administrator",
 };
 
-function isUserRole(role: unknown): role is UserRole {
-  return (
-    role === "student" ||
-    role === "teacher" ||
-    role === "admin"
-  );
-}
-
 export default function Sidebar() {
   const pathname = usePathname();
-  const router = useRouter();
+  return <SidebarContent key={pathname} pathname={pathname} />;
+}
 
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+function SidebarContent({ pathname }: { pathname: string }) {
+  const { user, isLoading, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] =
     useState(false);
 
   const [error, setError] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
   useEffect(() => {
     if (!mobileOpen) return;
     const close = (event: KeyboardEvent) => {
@@ -134,65 +107,6 @@ export default function Sidebar() {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [mobileOpen]);
-
-  // Fetch authenticated user from backend
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function fetchUser() {
-      try {
-        setError("");
-
-        const response = await fetch(
-          `${API_URL}/auth/me`,
-          {
-            method: "GET",
-            credentials: "include",
-            cache: "no-store",
-            signal: controller.signal,
-          }
-        );
-
-        if (response.status === 401) {
-          router.replace("/login");
-          return;
-        }
-
-        if (!response.ok) {
-          throw new Error("Unable to load user details.");
-        }
-
-        const data = await response.json();
-
-        if (
-          !data.success ||
-          !data.user ||
-          !isUserRole(data.user.role)
-        ) {
-          throw new Error("Invalid user information.");
-        }
-
-        setUser(data.user);
-
-      } catch (error) {
-        if (controller.signal.aborted) return;
-
-        console.error("Fetch user error:", error);
-
-        setError(
-          "Unable to load your account information."
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    fetchUser();
-
-    return () => controller.abort();
-  }, [router]);
 
   // Get navigation based on authenticated user role
   const navigation = user
@@ -220,22 +134,7 @@ export default function Sidebar() {
       setIsLoggingOut(true);
       setError("");
 
-      const response = await fetch(
-        `${API_URL}/auth/logout`,
-        {
-          method: "POST",
-          credentials: "include",
-        }
-      );
-
-      if (!response.ok && response.status !== 401) {
-        throw new Error("Logout failed.");
-      }
-
-      setUser(null);
-
-      router.replace("/login");
-      router.refresh();
+      await logout();
 
     } catch (error) {
       console.error("Logout error:", error);

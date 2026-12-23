@@ -5,6 +5,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   useCallback,
   type ReactNode,
@@ -66,7 +67,8 @@ export function AuthProvider({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refreshUser = useCallback(async () => {
+  const pending = useRef<Promise<void> | null>(null);
+  const loadUser = useCallback(async () => {
     try {
       setIsLoading(true);
       setError(null);
@@ -111,6 +113,14 @@ export function AuthProvider({
       setIsLoading(false);
     }
   }, []);
+
+  // Share concurrent checks within this provider only. Later refreshes always revalidate.
+  const refreshUser = useCallback(() => {
+    pending.current ??= loadUser().finally(() => {
+      pending.current = null;
+    });
+    return pending.current;
+  }, [loadUser]);
 
   useEffect(() => {
     refreshUser();
