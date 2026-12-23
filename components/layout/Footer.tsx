@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="shrink-0 border-t border-slate-200 bg-white">
+    <footer className="shrink-0 border-t border-blue-100 bg-white">
       <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-6 py-3 sm:flex-row">
         <p className="text-sm text-slate-500">
           © {new Date().getFullYear()}{" "}
@@ -9,7 +9,7 @@ export default function Footer() {
           </span>
         </p>
 
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs sm:gap-4 sm:text-sm">
           <a
             href="mailto:s.v.ayyappanaik@gmail.com"
             className="text-slate-500 transition hover:text-indigo-600"

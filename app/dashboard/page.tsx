@@ -1,5 +1,8 @@
 "use client";
 
+import WorkspaceBanner from "@/components/dashboard/WorkspaceBanner";
+
+import { CalendarDays, CheckCircle2, Clock3, Hourglass, Layers } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -166,7 +169,7 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="mt-5 rounded-xl bg-[#241dce] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
           >
             Try again
           </button>
@@ -182,41 +185,28 @@ export default function DashboardPage() {
       {/* =========================================
           HEADER / GREETING
       ========================================== */}
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-medium text-slate-400">
-            Welcome back
-          </p>
-
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Good morning, {userName} 👋
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Keep going, every little step counts.
-          </p>
+      <WorkspaceBanner
+        eyebrow="Welcome back"
+        title={`Good morning, ${userName}`}
+        description="Keep going, every little step counts."
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#30365a]">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3 py-2 font-semibold">
+            <CalendarDays size={15} aria-hidden className="text-[#241dce]" />{currentDate}
+          </span>
+          <span className="italic">Discipline today, success tomorrow.</span>
         </div>
-
-        <div className="sm:text-right">
-          <p className="text-sm font-semibold text-slate-700">
-            {currentDate}
-          </p>
-
-          <p className="mt-1 text-xs italic text-slate-400">
-            &quot;Discipline today, success tomorrow.&quot;
-          </p>
-        </div>
-      </section>
+      </WorkspaceBanner>
 
       {/* =========================================
           STAT CARDS
       ========================================== */}
-      <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           title="Total Topics"
           value={String(stats.totalTopics)}
           description="All your topics"
-          icon="📚"
+          icon={<Layers size={20} aria-hidden />}
           iconClassName="bg-indigo-50 text-indigo-600"
         />
 
@@ -224,7 +214,7 @@ export default function DashboardPage() {
           title="Completed"
           value={String(stats.completed)}
           description="Topics completed"
-          icon="✓"
+          icon={<CheckCircle2 size={20} aria-hidden />}
           iconClassName="bg-emerald-50 text-emerald-600"
         />
 
@@ -232,7 +222,7 @@ export default function DashboardPage() {
           title="In Progress"
           value={String(stats.inProgress)}
           description="Currently learning"
-          icon="◷"
+          icon={<Clock3 size={20} aria-hidden />}
           iconClassName="bg-orange-50 text-orange-500"
         />
 
@@ -240,7 +230,7 @@ export default function DashboardPage() {
           title="Pending"
           value={String(stats.notStarted)}
           description="Not started yet"
-          icon="□"
+          icon={<Hourglass size={20} aria-hidden />}
           iconClassName="bg-pink-50 text-pink-500"
         />
       </section>
@@ -250,14 +240,14 @@ export default function DashboardPage() {
       ========================================== */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.45fr_1fr]">
         {/* Today's Topics */}
-        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 sm:p-6">
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-blue-100 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-bold text-slate-900">
+              <p className="text-lg font-bold text-[#0d123d]">
                 Today&apos;s Topics
               </p>
 
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-500">
                 Continue your learning journey
               </p>
             </div>
@@ -284,13 +274,13 @@ export default function DashboardPage() {
                   No topics for today
                 </p>
 
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-500">
                   Add a topic and start learning.
                 </p>
 
                 <Link
                   href="/dashboard/topics"
-                  className="mt-4 inline-flex rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                  className="mt-4 inline-flex rounded-xl bg-[#241dce] px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                 >
                   View Topics
                 </Link>
@@ -313,13 +303,13 @@ export default function DashboardPage() {
       ========================================== */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Quick actions */}
-        <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 sm:p-6">
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-blue-100 sm:p-6">
           <div>
-            <p className="text-sm font-bold text-slate-900">
+            <p className="text-lg font-bold text-[#0d123d]">
               Quick Actions
             </p>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               Jump to what you need
             </p>
           </div>
@@ -339,7 +329,7 @@ export default function DashboardPage() {
                   Add Topic
                 </p>
 
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Create a new study topic
                 </p>
               </div>
@@ -363,7 +353,7 @@ export default function DashboardPage() {
                   View Progress
                 </p>
 
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Check your learning progress
                 </p>
               </div>
@@ -387,7 +377,7 @@ export default function DashboardPage() {
                   Ask AI Tutor
                 </p>
 
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Get help with a topic
                 </p>
               </div>
@@ -400,7 +390,7 @@ export default function DashboardPage() {
         </section>
 
         {/* Motivation / AI */}
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 p-6 text-white">
+        <section className="relative overflow-hidden rounded-2xl bg-linear-to-br from-[#241dce] to-[#100b58] p-6 text-white">
           <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/10" />
 
           <div className="absolute -bottom-16 right-16 h-40 w-40 rounded-full bg-purple-400/20" />
@@ -447,7 +437,7 @@ export default function DashboardPage() {
               You&apos;re doing great!
             </p>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               Small progress every day adds up to big results.
             </p>
           </div>

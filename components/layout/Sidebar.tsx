@@ -3,14 +3,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import BookLogo from "../BookLogo";
+import { BookOpen, GraduationCap, LayoutDashboard, Menu, Plus, Sparkles, X, type LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { dashboardByRole, useAuth, type UserRole } from "../../app/contexts/AuthContext";
 
 interface NavigationItem {
   label: string;
   href: string;
-  icon: string;
+  icon: LucideIcon;
   exact?: boolean;
 }
 
@@ -19,23 +20,23 @@ const studentNavigation: NavigationItem[] = [
   {
     label: "Dashboard",
     href: "/dashboard",
-    icon: "⌂",
+    icon: LayoutDashboard,
     exact: true,
   },
   {
     label: "My Topics",
     href: "/dashboard/topics",
-    icon: "📚",
+    icon: BookOpen,
   },
    {
     label: "Courses",
     href: "/dashboard/courses",
-    icon: "🎬",
+    icon: GraduationCap,
   },
   {
     label: "AI Tutor",
     href: "/dashboard/ai-tutor",
-    icon: "✦",
+    icon: Sparkles,
   },
 ];
 
@@ -44,18 +45,18 @@ const teacherNavigation: NavigationItem[] = [
   {
     label: "Dashboard",
     href: "/dashboard/teacher",
-    icon: "⌂",
+    icon: LayoutDashboard,
     exact: true,
   },
   {
     label: "My Class",
     href: "/dashboard/teacher/class",
-    icon: "📚",
+    icon: BookOpen,
   },
   {
     label: "Create Class",
     href: "/dashboard/teacher/createClass",
-    icon: "＋",
+    icon: Plus,
   },
 ];
 
@@ -64,7 +65,7 @@ const adminNavigation: NavigationItem[] = [
   {
     label: "Dashboard",
     href: "/dashboard/admin",
-    icon: "⌂",
+    icon: LayoutDashboard,
     exact: true,
   },
 ];
@@ -158,7 +159,7 @@ function SidebarContent({ pathname }: { pathname: string }) {
         <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)}
           className="fixed inset-0 z-50 bg-black/40 lg:hidden" />
       )}
-      <aside id="study-sidebar" className={`fixed inset-y-0 left-0 z-[60] h-dvh w-64 max-w-[85vw] shrink-0 border-r border-slate-200 bg-white shadow-xl lg:sticky lg:top-0 lg:z-auto lg:block lg:h-screen lg:max-w-none lg:shadow-none ${mobileOpen ? "block" : "hidden"}`}>
+      <aside id="study-sidebar" className={`fixed inset-y-0 left-0 z-[60] h-dvh w-64 max-w-[85vw] shrink-0 border-r border-blue-100 bg-white shadow-xl lg:sticky lg:top-0 lg:z-auto lg:block lg:h-dvh lg:max-w-none lg:shadow-none ${mobileOpen ? "block" : "hidden"}`}>
         <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)}
           className="absolute right-2 top-2 rounded-lg bg-white p-1 text-slate-500 lg:hidden">
           <X size={20} />
@@ -173,16 +174,14 @@ function SidebarContent({ pathname }: { pathname: string }) {
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-3"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-lg text-white shadow-sm">
-              🎓
-            </div>
+            <BookLogo className="w-11" />
 
             <div>
-              <p className="font-bold text-slate-900">
+              <p className="text-xl font-extrabold tracking-tight text-[#0d123d]">
                 StudyTrack
               </p>
 
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500">
                 Learn. Track. Improve.
               </p>
             </div>
@@ -192,7 +191,7 @@ function SidebarContent({ pathname }: { pathname: string }) {
         {/* User information */}
         {user && (
           <div className="border-b border-slate-100 px-4 py-4">
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+            <div className="flex items-center gap-3 rounded-2xl bg-linear-to-br from-[#eff5ff] to-[#dfeaff] p-3">
 
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">
                 {user.name.charAt(0).toUpperCase()}
@@ -277,18 +276,18 @@ function SidebarContent({ pathname }: { pathname: string }) {
                     }
                     className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                       isActive
-                        ? "bg-indigo-50 text-indigo-700"
+                        ? "bg-[#241dce] text-white shadow-sm"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                     }`}
                   >
                     <span
                       className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm ${
                         isActive
-                          ? "bg-white"
+                          ? "bg-white/15"
                           : "bg-slate-50"
                       }`}
                     >
-                      {item.icon}
+                      <item.icon size={18} aria-hidden />
                     </span>
 
                     <span>{item.label}</span>

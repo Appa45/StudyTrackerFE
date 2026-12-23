@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../app/contexts/AuthContext";
+import BookLogo from "../BookLogo";
+import { Bell, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -97,14 +99,6 @@ export default function Header() {
   }
 
   /*
-   * Navigate to profile
-   */
-  function handleProfile() {
-    setProfileOpen(false);
-    router.push("/dashboard/profile");
-  }
-
-  /*
    * Get user's initials
    */
   function getInitials(name?: string) {
@@ -146,11 +140,11 @@ export default function Header() {
   const initials = getInitials(user?.name);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-blue-100 bg-white/95 backdrop-blur">
       <div className="flex h-16 items-center px-4 sm:px-6 lg:px-8">
 
         {/* Mobile menu + logo */}
-        <div className="flex items-center gap-3 lg:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={() =>
@@ -167,15 +161,15 @@ export default function Header() {
 
           <Link
             href="/dashboard"
-            className="font-bold text-slate-900"
+            className="flex items-center gap-1 text-base font-extrabold tracking-tight text-[#0d123d]"
           >
-            StudyTrack
+            <BookLogo className="w-7" /> StudyTrack
           </Link>
         </div>
 
         {/* Desktop side spacing */}
         <div className="hidden lg:block">
-          <p className="text-sm font-medium text-slate-500">
+          <p className="text-sm font-semibold text-[#30365a]">
             Learning workspace
           </p>
         </div>
@@ -189,7 +183,7 @@ export default function Header() {
             aria-label="Notifications"
             className="relative flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-50"
           >
-            🔔
+            <Bell size={19} aria-hidden />
 
             <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-red-500" />
           </button>
@@ -244,7 +238,7 @@ export default function Header() {
             {/* Profile Dropdown */}
             {profileOpen && (
               <div
-                className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl ring-1 ring-black/5"
+                className="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-2xl border border-slate-100 bg-white shadow-xl ring-1 ring-black/5"
                 role="menu"
               >
                 {/* User header */}
@@ -274,27 +268,23 @@ export default function Header() {
                   </div>
                 </div>
 
-                {/* Profile */}
-                {/* <button
-                  type="button"
-                  onClick={handleProfile}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
-                  role="menuitem"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                    👤
-                  </span>
-
-                  <div>
-                    <p className="font-semibold">
-                      Profile
-                    </p>
-
-                    <p className="text-xs text-slate-400">
-                      View your profile
-                    </p>
-                  </div>
-                </button> */}
+                {[
+                  { href: "/dashboard/profile", label: "My Profile", Icon: UserRound },
+                  { href: "/dashboard/settings", label: "Settings", Icon: Settings },
+                ].map(({ href, label, Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    role="menuitem"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700 focus-visible:bg-indigo-50"
+                  >
+                    <span className="grid size-8 place-items-center rounded-lg bg-indigo-50 text-indigo-600">
+                      <Icon size={18} aria-hidden />
+                    </span>
+                    {label}
+                  </Link>
+                ))}
 
                 {/* Divider */}
                 <div className="mx-4 border-t border-slate-100" />

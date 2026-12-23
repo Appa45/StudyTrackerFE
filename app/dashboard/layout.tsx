@@ -18,7 +18,7 @@ export default function DashboardLayout({
     <AuthProvider>
       <OverviewProvider>
         <RoleGuard>
-          <div className="h-screen overflow-hidden bg-slate-50">
+          <div className="h-dvh overflow-hidden bg-[#fafbff]">
             <div className="flex h-full">
 
               {/* Role-based Sidebar */}
@@ -31,7 +31,7 @@ export default function DashboardLayout({
                 <Header />
 
                 {/* Scrollable Dashboard Content */}
-                <main className="min-h-0 flex-1 overflow-y-auto pb-20">
+                <main className="min-h-0 flex-1 overflow-y-auto pb-24 sm:pb-20">
                   <div className="px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
                     <div className="mx-auto w-full max-w-7xl">
                       {children}

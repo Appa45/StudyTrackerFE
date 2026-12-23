@@ -41,14 +41,14 @@ export default function ProgressOverview({
   inProgress,
   notStarted,)
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 sm:p-6">
+    <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-blue-100 sm:p-6">
 
       <div>
-        <h2 className="text-sm font-bold text-slate-900">
+        <h2 className="text-lg font-bold text-[#0d123d]">
           Overall Progress
         </h2>
 
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-500">
           Your learning overview
         </p>
       </div>
@@ -70,7 +70,7 @@ export default function ProgressOverview({
               {percentage}%
             </span>
 
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-slate-500">
               completed
             </span>
           </div>
