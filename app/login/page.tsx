@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -214,7 +215,7 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Login and continue your learning journey."
+      subtitle="Log in to pick up where you left off."
       footerText="Don't have an account?"
       footerLinkText="Sign up"
       footerLinkHref="/register"
@@ -222,7 +223,7 @@ export default function LoginPage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-5"
+        className="space-y-5 lg:space-y-6"
       >
         {/* General API error */}
         {errors.general && (
@@ -237,6 +238,7 @@ export default function LoginPage() {
         {/* Email */}
         <FormInput
           id="email"
+          className={errors.email ? "" : "[&:not(:focus)]:border-[#b9bfd2]"}
           name="email"
           type="email"
           label="Email address"
@@ -270,7 +272,7 @@ export default function LoginPage() {
 
             <Link
               href="/forgot-password"
-              className="text-xs font-medium text-indigo-600 transition hover:text-indigo-700"
+              className="text-xs font-semibold text-blue-700 sm:text-sm transition hover:text-indigo-700"
             >
               Forgot password?
             </Link>
@@ -296,10 +298,10 @@ export default function LoginPage() {
                   general: undefined,
                 }));
               }}
-              className={`w-full rounded-2xl bg-white px-4 py-3.5 pr-16 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:ring-4 focus:ring-indigo-100 ${
+              className={`w-full rounded-xl bg-white px-4 border py-3 pr-12 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:ring-4 focus:ring-indigo-100 ${
                 errors.password
-                  ? "ring-2 ring-red-200"
-                  : "ring-1 ring-slate-200 focus:ring-indigo-100"
+                  ? "border-red-400 ring-2 ring-red-200"
+                  : "border-[#b9bfd2] focus:border-indigo-500"
               }`}
             />
 
@@ -308,12 +310,12 @@ export default function LoginPage() {
               onClick={() =>
                 setShowPassword((previous) => !previous)
               }
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+              className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-xl text-[#515779] hover:text-blue-700"
               aria-label={
                 showPassword ? "Hide password" : "Show password"
               }
             >
-              {showPassword ? "Hide" : "Show"}
+              {showPassword ? <EyeOff size={22} aria-hidden /> : <Eye size={22} aria-hidden />}
             </button>
           </div>
 
@@ -335,10 +337,10 @@ export default function LoginPage() {
                 rememberMe: event.target.checked,
               }))
             }
-            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            className="h-5 w-5 accent-indigo-700 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
           />
 
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-slate-600">
             Remember me
           </span>
         </label>
@@ -347,19 +349,10 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={isLoading || isGoogleLoading}
-          className="w-full rounded-2xl bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-100 transition hover:-translate-y-0.5 hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-xl bg-[#241dce] px-5 py-3 text-base font-bold lg:py-3.5 lg:text-lg text-white shadow-lg shadow-indigo-100 transition hover:-translate-y-0.5 hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isLoading ? "Logging in..." : "Login"}
         </button>
-
-        {/* Divider */}
-        <div className="flex items-center gap-4 py-2">
-          <div className="h-px flex-1 bg-slate-200" />
-
-          <span className="text-xs text-slate-400">or</span>
-
-          <div className="h-px flex-1 bg-slate-200" />
-        </div>
 
         {/* Google login */}
         {/* <div className="flex min-h-10 flex-col items-center justify-center gap-2">

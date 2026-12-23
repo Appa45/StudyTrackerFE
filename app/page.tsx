@@ -1,361 +1,84 @@
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, CalendarDays, ChartNoAxesColumnIncreasing, Sparkles } from "lucide-react";
+import BookLogo from "../components/BookLogo";
+import MobileMenu from "./MobileMenu";
+
+const features = [
+  { name: "Study planner", Icon: CalendarDays, color: "bg-blue-50 text-blue-600" },
+  { name: "Progress tracking", Icon: ChartNoAxesColumnIncreasing, color: "bg-emerald-50 text-emerald-600" },
+  { name: "AI tutor", Icon: Sparkles, color: "bg-purple-50 text-purple-600" },
+];
 
 export default function Home() {
+  const links = (
+    <>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#about">About</a>
+    </>
+  );
+
   return (
-    <main className="min-h-screen bg-white text-slate-900">
-
-      {/* ================= HEADER ================= */}
-      <header className="border-b border-slate-100 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-2"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-xl">
-              🎓
-            </div>
-
-            <div>
-              <h1 className="text-xl font-bold text-indigo-600">
-                StudyTrack
-              </h1>
-
-              <p className="text-[10px] text-slate-500">
-                Learn. Track. Improve.
-              </p>
-            </div>
+    <main className="min-h-screen bg-white font-sans text-[#090d3c]">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6">
+        <header className="relative flex items-center justify-between gap-2 px-1 py-5 md:px-6 lg:px-14 lg:py-7">
+          <Link href="/" className="flex items-center gap-1.5 text-lg font-extrabold tracking-tight sm:text-2xl">
+            <BookLogo className="w-8 sm:w-11" />
+            StudyTrack
           </Link>
-
-          {/* Navigation */}
-          <nav className="hidden items-center gap-8 md:flex">
-
-            <a
-              href="#features"
-              className="text-sm font-medium text-slate-600 transition hover:text-indigo-600"
-            >
-              Features
-            </a>
-
-            <a
-              href="#how-it-works"
-              className="text-sm font-medium text-slate-600 transition hover:text-indigo-600"
-            >
-              How it works
-            </a>
-
-            <a
-              href="#about"
-              className="text-sm font-medium text-slate-600 transition hover:text-indigo-600"
-            >
-              About
-            </a>
-
-          </nav>
-
-          {/* Auth buttons */}
-          <div className="flex items-center gap-3">
-
-            <Link
-              href="/login"
-              className="hidden rounded-lg px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 sm:block"
-            >
-              Login
-            </Link>
-
-            <Link
-              href="/register"
-              className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-            >
-              Sign Up
-            </Link>
-
+          <nav className="hidden gap-7 font-medium md:flex [&_a:hover]:text-blue-700">{links}</nav>
+          <div className="flex items-center gap-3 md:gap-6">
+            <Link href="/login" className="hidden font-medium hover:text-blue-700 md:block">Log in</Link>
+            <Link href="/register" className="rounded-xl bg-[#241dce] px-4 py-3 text-sm font-bold text-white hover:bg-indigo-800 sm:px-6 sm:text-base">Sign up</Link>
+            <MobileMenu>{links}<Link href="/login">Log in</Link></MobileMenu>
           </div>
+        </header>
 
-        </div>
-      </header>
-
-
-      {/* ================= HERO ================= */}
-      <section className="relative overflow-hidden">
-
-        {/* Background decoration */}
-        <div className="absolute -left-32 top-20 h-72 w-72 rounded-full bg-indigo-100 blur-3xl" />
-
-        <div className="absolute -right-32 top-20 h-72 w-72 rounded-full bg-purple-100 blur-3xl" />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
-
-          {/* Hero content */}
-          <div>
-
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700">
-              ✨ Learn smarter, grow faster
-            </div>
-
-            <h2 className="max-w-xl text-5xl font-bold leading-tight tracking-tight text-slate-900 md:text-6xl">
-              Plan.
-              <span className="text-indigo-600">
-                {" "}Learn.
+        <section className="grid items-center rounded-[1.75rem] bg-linear-to-br from-[#edf5ff] to-[#dce9ff] px-5 pb-6 md:grid-cols-2 md:rounded-[2.5rem] md:px-[5%] md:pb-3">
+          <div className="pt-8 md:py-10">
+            <h1 className="text-[clamp(2.4rem,12vw,4rem)] leading-[1.03] font-extrabold tracking-[-0.055em] md:text-[clamp(3rem,6.4vw,5.2rem)]">
+              Plan. Learn.<br />
+              <span className="relative inline-block text-[#241dce]">
+                Improve.
+                <svg aria-hidden="true" viewBox="0 0 240 32" className="absolute top-full left-[16%] w-3/5">
+                  <path d="M5 27Q98 -3 235 6" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+                </svg>
               </span>
-              <br />
-              Improve.
-            </h2>
-
-            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-              StudyTrack helps you organize your learning,
-              track your progress, and get AI-powered help
-              whenever you need it.
+            </h1>
+            <p className="mt-8 max-w-[34ch] text-lg leading-snug text-[#273359] lg:mt-12 lg:text-2xl">
+              Organize your topics, track progress, and get help from your AI tutor.
             </p>
-
-            {/* CTA */}
-            <div className="mt-8 flex flex-wrap gap-4">
-
-              <Link
-                href="/register"
-                className="rounded-xl bg-indigo-600 px-7 py-3.5 font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700"
-              >
-                Get Started →
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:mt-9 lg:gap-5">
+              <Link href="/register" className="flex items-center justify-center gap-3 rounded-xl bg-[#241dce] px-5 py-3.5 font-bold text-white hover:bg-indigo-800 lg:px-8 lg:text-lg">
+                Get started <ArrowRight aria-hidden size={21} />
               </Link>
-
-              <Link
-                href="/login"
-                className="rounded-xl border border-slate-200 bg-white px-7 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-50"
-              >
-                Login
-              </Link>
-
+              <a href="#how-it-works" className="rounded-xl border border-indigo-300 bg-white px-5 py-3.5 text-center font-bold hover:bg-indigo-50 lg:px-8 lg:text-lg">How it works</a>
             </div>
-
-            {/* Small trust message */}
-            <div className="mt-8 flex flex-wrap gap-6 text-sm text-slate-500">
-
-              <span className="flex items-center gap-2">
-                ✓ Track your topics
-              </span>
-
-              <span className="flex items-center gap-2">
-                ✓ Monitor progress
-              </span>
-
-              <span className="flex items-center gap-2">
-                ✓ AI assistance
-              </span>
-
-            </div>
-
           </div>
+          <div className="relative mx-auto w-full max-w-[520px]">
+            <Image src="/home-study.webp" alt="" width={1254} height={1254} preload sizes="(min-width: 768px) 45vw, 95vw" className="w-full drop-shadow-[0_16px_12px_#32368b38]" />
+            <div aria-hidden="true" className="absolute right-0 bottom-0 flex items-center gap-3 rounded-2xl bg-white px-4 py-2 text-sm shadow-xl lg:bottom-4 lg:px-5 lg:py-3 lg:text-lg">
+              <span className="grid size-10 place-items-center rounded-full bg-[conic-gradient(#302de0_66.67%,#e2e8fc_0)] lg:size-14">
+                <span className="size-[72%] rounded-full bg-white" />
+              </span>
+              <div><strong>8 of 12 topics</strong><p className="text-slate-600">Completed</p></div>
+            </div>
+          </div>
+        </section>
 
-
-          {/* Hero dashboard preview */}
-          <div className="relative">
-
-            <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-2xl shadow-indigo-100">
-
-              {/* Fake browser header */}
-              <div className="mb-4 flex items-center gap-2 border-b border-slate-100 pb-4">
-
-                <div className="h-3 w-3 rounded-full bg-red-300" />
-                <div className="h-3 w-3 rounded-full bg-yellow-300" />
-                <div className="h-3 w-3 rounded-full bg-green-300" />
-
-                <div className="ml-3 h-7 flex-1 rounded-lg bg-slate-50" />
-
+        <section id="features" className="px-2 py-10 md:px-6 lg:px-12">
+          <h2 className="text-center text-2xl font-extrabold tracking-tight lg:text-4xl">Everything you need to stay on track</h2>
+          <div className="mt-7 grid gap-4 md:grid-cols-3">
+            {features.map(({ name, Icon, color }) => (
+              <div key={name} className="flex items-center gap-3 rounded-2xl border border-slate-200 p-4 lg:gap-5 lg:px-6">
+                <span className={"rounded-2xl p-3 " + color}><Icon aria-hidden size={30} /></span>
+                <h3 className="font-bold lg:text-xl">{name}</h3>
               </div>
-
-
-              {/* Dashboard */}
-              <div className="grid grid-cols-4 gap-3">
-
-                {/* Sidebar */}
-                <div className="hidden rounded-xl bg-slate-50 p-3 sm:block">
-
-                  <div className="mb-6 text-sm font-bold text-indigo-600">
-                    StudyTrack
-                  </div>
-
-                  <div className="space-y-3 text-xs text-slate-500">
-
-                    <div className="rounded-lg bg-indigo-100 px-3 py-2 text-indigo-700">
-                      Dashboard
-                    </div>
-
-                    <div className="px-3 py-2">
-                      My Topics
-                    </div>
-
-                    <div className="px-3 py-2">
-                      Progress
-                    </div>
-
-                    <div className="px-3 py-2">
-                      AI Tutor
-                    </div>
-
-                  </div>
-
-                </div>
-
-
-                {/* Main preview */}
-                <div className="col-span-4 space-y-4 sm:col-span-3">
-
-                  <div>
-                    <p className="text-xs text-slate-400">
-                      Good morning 👋
-                    </p>
-
-                    <h3 className="text-lg font-bold">
-                      Your Learning Dashboard
-                    </h3>
-                  </div>
-
-
-                  {/* Stats */}
-                  <div className="grid grid-cols-3 gap-2">
-
-                    <div className="rounded-xl bg-indigo-50 p-3">
-                      <p className="text-[10px] text-slate-500">
-                        Topics
-                      </p>
-
-                      <p className="mt-1 text-xl font-bold text-indigo-600">
-                        12
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl bg-green-50 p-3">
-                      <p className="text-[10px] text-slate-500">
-                        Completed
-                      </p>
-
-                      <p className="mt-1 text-xl font-bold text-green-600">
-                        8
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl bg-orange-50 p-3">
-                      <p className="text-[10px] text-slate-500">
-                        Progress
-                      </p>
-
-                      <p className="mt-1 text-xl font-bold text-orange-500">
-                        67%
-                      </p>
-                    </div>
-
-                  </div>
-
-
-                  {/* Topics */}
-                  <div className="rounded-xl border border-slate-100 p-4">
-
-                    <div className="mb-4 flex items-center justify-between">
-
-                      <h4 className="text-sm font-bold">
-                        Today's Topics
-                      </h4>
-
-                      <span className="text-xs text-indigo-600">
-                        View all
-                      </span>
-
-                    </div>
-
-
-                    <div className="space-y-4">
-
-                      <TopicPreview
-                        title="React Hooks"
-                        subject="Frontend"
-                        progress={80}
-                        status="Completed"
-                      />
-
-                      <TopicPreview
-                        title="JavaScript Promises"
-                        subject="JavaScript"
-                        progress={55}
-                        status="In Progress"
-                      />
-
-                      <TopicPreview
-                        title="Node.js APIs"
-                        subject="Backend"
-                        progress={20}
-                        status="Pending"
-                      />
-
-                    </div>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
+            ))}
           </div>
-
-        </div>
-
-      </section>
-
-
-      {/* ================= FEATURES ================= */}
-      <section
-        id="features"
-        className="bg-slate-50 px-6 py-20"
-      >
-
-        <div className="mx-auto max-w-7xl">
-
-          <div className="mx-auto max-w-2xl text-center">
-
-            <p className="font-semibold text-indigo-600">
-              FEATURES
-            </p>
-
-            <h2 className="mt-2 text-3xl font-bold md:text-4xl">
-              Everything you need to stay on track
-            </h2>
-
-            <p className="mt-4 text-slate-600">
-              Keep your learning organized and understand
-              where you need to improve.
-            </p>
-
-          </div>
-
-
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-
-            <FeatureCard
-              icon="📚"
-              title="Organize Topics"
-              description="Create and manage your study topics in one simple place."
-            />
-
-            <FeatureCard
-              icon="📊"
-              title="Track Progress"
-              description="See your learning progress and understand which areas need attention."
-            />
-
-            <FeatureCard
-              icon="🤖"
-              title="AI Tutor"
-              description="Ask questions and get simple AI-powered explanations whenever you need help."
-            />
-
-          </div>
-
-        </div>
-
-      </section>
-
+        </section>
+      </div>
 
       {/* ================= HOW IT WORKS ================= */}
       <section
@@ -464,37 +187,6 @@ export default function Home() {
 }
 
 
-/* ================= COMPONENTS ================= */
-
-function FeatureCard({
-  icon,
-  title,
-  description,
-}: {
-  icon: string;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-7 transition hover:-translate-y-1 hover:shadow-lg">
-
-      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-2xl">
-        {icon}
-      </div>
-
-      <h3 className="mt-5 text-xl font-bold">
-        {title}
-      </h3>
-
-      <p className="mt-3 leading-7 text-slate-600">
-        {description}
-      </p>
-
-    </div>
-  );
-}
-
-
 function Step({
   number,
   title,
@@ -518,56 +210,6 @@ function Step({
       <p className="mt-3 text-slate-600">
         {description}
       </p>
-
-    </div>
-  );
-}
-
-
-function TopicPreview({
-  title,
-  subject,
-  progress,
-  status,
-}: {
-  title: string;
-  subject: string;
-  progress: number;
-  status: string;
-}) {
-  return (
-    <div>
-
-      <div className="flex items-center justify-between">
-
-        <div>
-
-          <p className="text-xs font-semibold">
-            {title}
-          </p>
-
-          <p className="text-[10px] text-slate-400">
-            {subject}
-          </p>
-
-        </div>
-
-        <span className="text-[10px] font-medium text-slate-500">
-          {status}
-        </span>
-
-      </div>
-
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-
-        <div
-          className="h-full rounded-full bg-indigo-500"
-          style={{
-            width: `${progress}%`,
-          }}
-        />
-
-      </div>
 
     </div>
   );

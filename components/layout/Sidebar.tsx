@@ -40,15 +40,15 @@ const studentNavigation: NavigationItem[] = [
     href: "/dashboard/topics",
     icon: "📚",
   },
+   {
+    label: "Courses",
+    href: "/dashboard/courses",
+    icon: "🎬",
+  },
   {
     label: "AI Tutor",
     href: "/dashboard/ai-tutor",
     icon: "✦",
-  },
-  {
-    label: "Courses",
-    href: "/dashboard/courses",
-    icon: "🎬",
   },
 ];
 

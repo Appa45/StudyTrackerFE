@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -191,8 +192,9 @@ export default function RegisterPage() {
 
   return (
     <AuthShell
+      compact
       title="Create your account"
-      subtitle="Start your learning or teaching journey today."
+      subtitle="Sign up as a student or teacher."
       footerText="Already have an account?"
       footerLinkText="Login"
       footerLinkHref="/login"
@@ -200,7 +202,7 @@ export default function RegisterPage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-5"
+        className="grid min-w-0 grid-cols-1 gap-3 [&_input:not([type=radio],[type=checkbox])]:py-2.5"
       >
         {/* General API error */}
         {errors.general && (
@@ -213,21 +215,21 @@ export default function RegisterPage() {
         )}
 
         {/* Account role */}
-        <fieldset className="space-y-2" disabled={isLoading}>
-          <legend className="text-sm font-medium text-slate-700">
+        <fieldset className="min-w-0 space-y-1" disabled={isLoading}>
+          <legend className="text-sm font-bold lg:text-base">
             Register as
           </legend>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-2">
             {([
               { value: "student", label: "Student", description: "Explore courses and track your progress." },
               { value: "teacher", label: "Teacher", description: "Create courses and upload lessons." },
             ] as const).map((option) => (
               <label
                 key={option.value}
-                className={`cursor-pointer rounded-xl border p-3 transition focus-within:ring-4 focus-within:ring-indigo-100 ${
+                className={`min-w-0 cursor-pointer rounded-xl border p-2 transition focus-within:ring-4 focus-within:ring-indigo-100 ${
                   form.role === option.value
-                    ? "border-indigo-500 bg-indigo-50"
-                    : "border-slate-200 bg-white hover:border-indigo-300"
+                    ? "border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600"
+                    : "border-[#b9bfd2] bg-white hover:border-indigo-300"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -238,10 +240,10 @@ export default function RegisterPage() {
                     value={option.value}
                     checked={form.role === option.value}
                     onChange={() => handleChange("role", option.value)}
-                    className="h-4 w-4 accent-indigo-600"
+                    className="h-4 w-4 shrink-0 accent-indigo-600"
                   />
                 </div>
-                <p className="mt-2 text-xs leading-5 text-slate-500">{option.description}</p>
+                <p className="mt-1 text-xs leading-4 text-slate-600">{option.description}</p>
               </label>
             ))}
           </div>
@@ -250,150 +252,154 @@ export default function RegisterPage() {
           )}
         </fieldset>
 
-        {/* Full name */}
-        <FormInput
-          id="name"
-          name="name"
-          type="text"
-          label="Full name"
-          placeholder="Enter your full name"
-          autoComplete="name"
-          value={form.name}
-          onChange={(event) =>
-            handleChange("name", event.target.value)
-          }
-          error={errors.name}
-        />
+        <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2 [&>*]:min-w-0">
+          {/* Full name */}
+          <FormInput
+            id="name"
+            className={errors.name ? "" : "[&:not(:focus)]:border-[#b9bfd2]"}
+            name="name"
+            type="text"
+            label="Full name"
+            placeholder="Enter your full name"
+            autoComplete="name"
+            value={form.name}
+            onChange={(event) =>
+              handleChange("name", event.target.value)
+            }
+            error={errors.name}
+          />
 
-        {/* Email */}
-        <FormInput
-          id="email"
-          name="email"
-          type="email"
-          label="Email address"
-          placeholder="you@example.com"
-          autoComplete="email"
-          value={form.email}
-          onChange={(event) =>
-            handleChange("email", event.target.value)
-          }
-          error={errors.email}
-        />
+          {/* Email */}
+          <FormInput
+            id="email"
+            className={errors.email ? "" : "[&:not(:focus)]:border-[#b9bfd2]"}
+            name="email"
+            type="email"
+            label="Email address"
+            placeholder="you@example.com"
+            autoComplete="email"
+            value={form.email}
+            onChange={(event) =>
+              handleChange("email", event.target.value)
+            }
+            error={errors.email}
+          />
 
-        {/* Password */}
-        <div className="space-y-2">
-          <label
-            htmlFor="password"
-            className="block text-sm font-medium text-slate-700"
-          >
-            Password
-          </label>
-
-          <div className="relative">
-            <input
-              id="password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Create a password"
-              autoComplete="new-password"
-              value={form.password}
-              onChange={(event) =>
-                handleChange(
-                  "password",
-                  event.target.value
-                )
-              }
-              className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 ${
-                errors.password
-                  ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                  : "border-slate-200"
-              }`}
-            />
-
-            <button
-              type="button"
-              onClick={() =>
-                setShowPassword((previous) => !previous)
-              }
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100"
-              aria-label={
-                showPassword
-                  ? "Hide password"
-                  : "Show password"
-              }
+          {/* Password */}
+          <div className="space-y-2">
+            <label
+              htmlFor="password"
+              className="block text-sm font-medium text-slate-700"
             >
-              {showPassword ? "Hide" : "Show"}
-            </button>
+              Password
+            </label>
+
+            <div className="relative">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Create a password"
+                autoComplete="new-password"
+                value={form.password}
+                onChange={(event) =>
+                  handleChange(
+                    "password",
+                    event.target.value
+                  )
+                }
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 ${
+                  errors.password
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                    : "border-[#b9bfd2]"
+                }`}
+              />
+
+              <button
+                type="button"
+                onClick={() =>
+                  setShowPassword((previous) => !previous)
+                }
+                className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-xl text-[#515779] hover:text-blue-700"
+                aria-label={
+                  showPassword
+                    ? "Hide password"
+                    : "Show password"
+                }
+              >
+                {showPassword ? <EyeOff size={22} aria-hidden /> : <Eye size={22} aria-hidden />}
+              </button>
+            </div>
+
+            {errors.password && (
+              <p className="text-xs font-medium text-red-600">
+                {errors.password}
+              </p>
+            )}
+
+            <p className="text-xs text-slate-600">
+              Use at least 8 characters.
+            </p>
           </div>
 
-          {errors.password && (
-            <p className="text-xs font-medium text-red-600">
-              {errors.password}
-            </p>
-          )}
-
-          <p className="text-xs text-slate-400">
-            Use at least 8 characters.
-          </p>
-        </div>
-
-        {/* Confirm password */}
-        <div className="space-y-2">
-          <label
-            htmlFor="confirmPassword"
-            className="block text-sm font-medium text-slate-700"
-          >
-            Confirm password
-          </label>
-
-          <div className="relative">
-            <input
-              id="confirmPassword"
-              name="confirmPassword"
-              type={
-                showConfirmPassword
-                  ? "text"
-                  : "password"
-              }
-              placeholder="Re-enter your password"
-              autoComplete="new-password"
-              value={form.confirmPassword}
-              onChange={(event) =>
-                handleChange(
-                  "confirmPassword",
-                  event.target.value
-                )
-              }
-              className={`w-full rounded-xl border bg-white px-4 py-3 pr-16 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 ${
-                errors.confirmPassword
-                  ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                  : "border-slate-200"
-              }`}
-            />
-
-            <button
-              type="button"
-              onClick={() =>
-                setShowConfirmPassword(
-                  (previous) => !previous
-                )
-              }
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100"
-              aria-label={
-                showConfirmPassword
-                  ? "Hide confirm password"
-                  : "Show confirm password"
-              }
+          {/* Confirm password */}
+          <div className="space-y-2">
+            <label
+              htmlFor="confirmPassword"
+              className="block text-sm font-medium text-slate-700"
             >
-              {showConfirmPassword ? "Hide" : "Show"}
-            </button>
-          </div>
+              Confirm password
+            </label>
 
-          {errors.confirmPassword && (
-            <p className="text-xs font-medium text-red-600">
-              {errors.confirmPassword}
-            </p>
-          )}
+            <div className="relative">
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type={
+                  showConfirmPassword
+                    ? "text"
+                    : "password"
+                }
+                placeholder="Re-enter your password"
+                autoComplete="new-password"
+                value={form.confirmPassword}
+                onChange={(event) =>
+                  handleChange(
+                    "confirmPassword",
+                    event.target.value
+                  )
+                }
+                className={`w-full rounded-xl border bg-white px-4 py-3 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 ${
+                  errors.confirmPassword
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                    : "border-[#b9bfd2]"
+                }`}
+              />
+
+              <button
+                type="button"
+                onClick={() =>
+                  setShowConfirmPassword(
+                    (previous) => !previous
+                  )
+                }
+                className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-xl text-[#515779] hover:text-blue-700"
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide confirm password"
+                    : "Show confirm password"
+                }
+              >
+                {showConfirmPassword ? <EyeOff size={22} aria-hidden /> : <Eye size={22} aria-hidden />}
+              </button>
+            </div>
+
+            {errors.confirmPassword && (
+              <p className="text-xs font-medium text-red-600">
+                {errors.confirmPassword}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Terms */}
@@ -408,7 +414,7 @@ export default function RegisterPage() {
                   event.target.checked
                 )
               }
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="mt-0.5 size-5 shrink-0 accent-indigo-700 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
             />
 
             <span className="text-sm leading-5 text-slate-600">
@@ -441,33 +447,13 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-100 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-xl bg-[#241dce] px-5 py-3 text-base font-bold lg:py-3.5 lg:text-lg text-white shadow-lg shadow-indigo-100 transition hover:-translate-y-0.5 hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isLoading
             ? "Creating account..."
             : `Create ${form.role === "teacher" ? "Teacher" : "Student"} Account`}
         </button>
 
-        {/* Google */}
-        <div className="flex items-center gap-4 py-1">
-          <div className="h-px flex-1 bg-slate-200" />
-
-          <span className="text-xs text-slate-400">
-            or
-          </span>
-
-          <div className="h-px flex-1 bg-slate-200" />
-        </div>
-
-        <button
-          type="button"
-          disabled
-          title="Google registration is not connected yet"
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 opacity-60 cursor-not-allowed"
-        >
-          <span className="font-bold">G</span>
-          Continue with Google (coming soon)
-        </button>
       </form>
     </AuthShell>
   );
